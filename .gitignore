@@ -27,6 +27,10 @@ dist-ssr
 .env
 backend/.env
 backend/serviceAccountKey.json
+ai-service/.env
+ai-service/.venv/
+ai-service/**/__pycache__/
+ai-service/models_weights/*.pth
 users.json
 *.env.local
 /.env.local

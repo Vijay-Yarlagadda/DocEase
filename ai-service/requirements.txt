@@ -1,0 +1,21 @@
+# DocEase AI Microservice Dependencies
+# Recommended Python version: 3.11 (compatible with PyTorch, EasyOCR, Transformers)
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-dotenv>=1.0.1
+pydantic>=2.7.0
+httpx>=0.27.0
+
+# Image & PDF processing (PyMuPDF works without external Poppler binaries on Windows)
+pillow>=10.3.0
+pymupdf>=1.24.0
+numpy>=1.26.0
+opencv-python-headless>=4.9.0
+
+# Deep Learning & AI Models
+torch>=2.2.0
+torchvision>=0.17.0
+easyocr>=1.7.1
+transformers>=4.41.0
+sentencepiece>=0.2.0
