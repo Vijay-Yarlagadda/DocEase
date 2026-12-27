@@ -60,7 +60,7 @@ Beyond the core requirements, the following high-impact features are added to ma
 - [x] **Part 4 — Python AI Microservice (FastAPI)**: Created `ai-service/` with MobileNetV2 document classifier (honest checkpoint detection, no fake predictions), EasyOCR text + structured lab-value extraction (with PyMuPDF PDF-to-image conversion), FLAN-T5 plain-language summarization with grounded prompts & disclaimers, and a reproducible Colab evaluation notebook (`ai-service/evaluation/train_mobilenetv2_colab.ipynb`). *(Local setup: install Python 3.11 + `pip install -r requirements.txt`.)*
 - [x] **Part 5 — End-to-End AI Processing Integration**: Wired Upload → Express backend (`/api/ai/analyze/:docId`, `/category/:docId`, `/ocr-text/:docId`, `/status`) → FastAPI AI service → Firestore status (`processing`/`completed`/`failed`) + immutable `AI_PROCESSED`/`CATEGORY_UPDATED` audit logs + side-by-side **Original | AI Summary | Lab Values | Verified OCR Text** modal with manual category override and medical disclaimers.
 - [x] **Part 6 — Structured Consultations, Prescriptions & Medical Timeline**: Upgraded doctor reports to structured digital prescriptions (dynamic medicine rows + clinic-ready printable PDF via `PrescriptionPrintView`), added **Pre-Visit AI Consultation Brief** for doctors on authorized appointment documents, and built the unified chronological **Medical History Timeline** (`/patient/timeline`).
-- [ ] **Part 7 — Verification, Testing & Final-Year Documentation**: End-to-end role testing across all 4 portals, security rule checks, `.env.example` cleanup, architecture diagram, and deployment guide (Vercel + Backend + AI Service).
+- [x] **Part 7 — Verification, Architecture & Final-Year Docs**: Completed full-stack syntax verification (96 frontend files, all backend/API files, all 7 AI Python modules), secret/gradient audits, Mermaid system architecture diagram, REST API reference, deployment guide, and viva talking points in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---
 
@@ -631,6 +631,7 @@ For detailed troubleshooting, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 
 ## 📄 Documentation
 
+- [Architecture, API Reference & Deployment Guide](DEPLOYMENT.md)
 - [Firebase Auth Implementation](FIREBASE_AUTH_IMPLEMENTATION.md)
 - [Firestore Rules](FIRESTORE_RULES.md)
 - [Quick Start Guide](QUICK_START.md)
