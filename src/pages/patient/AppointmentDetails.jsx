@@ -11,6 +11,7 @@ import { AuthContext } from '../../context/AuthContext'
 import { useToast } from '../../components/Toast'
 import FilePreviewModal from '../../components/FilePreviewModal'
 import DocumentIntelligenceModal from '../../components/DocumentIntelligenceModal'
+import ReportDisplay from '../../components/PrescriptionPrintView'
 import { formatDoctorName } from '../../utils/userProfile'
 
 const AppointmentDetails = () => {
@@ -319,30 +320,9 @@ const AppointmentDetails = () => {
       </div>
 
       {report && (
-        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-xl shadow-slate-200/50 dark:shadow-black/20 rounded-3xl p-6 md:p-8 shadow-sm border border-slate-200 dark:border-slate-800">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Medical Report</h2>
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-300 mb-2">Diagnosis</h3>
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl text-slate-700 dark:text-slate-300 text-sm border border-slate-200 dark:border-slate-700">
-                {report.diagnosis}
-              </div>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-300 mb-2">Prescription</h3>
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl text-slate-700 dark:text-slate-300 text-sm border border-slate-200 dark:border-slate-700 whitespace-pre-line">
-                {report.prescription}
-              </div>
-            </div>
-            {report.recommendations && (
-              <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-300 mb-2">Recommendations</h3>
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl text-slate-700 dark:text-slate-300 text-sm border border-slate-200 dark:border-slate-700">
-                  {report.recommendations}
-                </div>
-              </div>
-            )}
-          </div>
+        <div className="dashboard-card">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-5">Medical Report &amp; Prescription</h2>
+          <ReportDisplay appointment={appointment} report={report} />
         </div>
       )}
 

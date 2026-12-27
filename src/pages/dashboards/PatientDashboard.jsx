@@ -53,6 +53,7 @@ const PatientDashboard = () => {
   const quickActions = [
     { icon: Calendar, label: 'Book Appointment', to: '/patient/hospitals' },
     { icon: FileText, label: 'My Records', to: '/patient/documents' },
+    { icon: Clock, label: 'Medical Timeline', to: '/patient/timeline' },
   ]
 
   return (

@@ -19,6 +19,7 @@ import DoctorDashboard from './pages/dashboards/DoctorDashboard'
 import PatientDashboard from './pages/dashboards/PatientDashboard'
 import DoctorChangePassword from './pages/DoctorChangePassword'
 import PatientDocuments from './pages/patient/PatientDocuments'
+import PatientTimeline from './pages/patient/PatientTimeline'
 import PatientHospitals from './pages/patient/PatientHospitals'
 import PatientAppointments from './pages/patient/PatientAppointments'
 import AppointmentDetails from './pages/patient/AppointmentDetails'
@@ -115,6 +116,7 @@ function App() {
           <Route path="appointments" element={<PatientAppointments />} />
           <Route path="appointments/:appointmentId" element={<AppointmentDetails />} />
           <Route path="documents" element={<PatientDocuments />} />
+          <Route path="timeline" element={<PatientTimeline />} />
         </Route>
 
         <Route path="/super-admin" element={<ProtectedRoute roles={['superadmin']}><DashboardLayout darkMode={darkMode} toggleDarkMode={toggleDarkMode} /></ProtectedRoute>}>

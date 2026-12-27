@@ -56,6 +56,7 @@ const DashboardNavbar = ({ darkMode, toggleDarkMode }) => {
     { icon: Building2, label: 'Hospitals', to: '/patient/hospitals' },
     { icon: Calendar, label: 'Appointments', to: '/patient/appointments' },
     { icon: ClipboardList, label: 'Documents', to: '/patient/documents' },
+    { icon: Activity, label: 'Timeline', to: '/patient/timeline' },
   ]
 
   const superAdminMenuItems = [
