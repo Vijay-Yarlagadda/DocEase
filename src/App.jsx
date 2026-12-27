@@ -62,6 +62,11 @@ function App() {
     }
   }
 
+  // Reset scroll position to top on SPA route transitions
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [location.pathname])
+
   // determine if current route is part of a dashboard
   const isDashboardRoute = location.pathname.startsWith('/admin') || 
                            location.pathname.startsWith('/doctor') || 
@@ -71,7 +76,7 @@ function App() {
   const showFooter = !isDashboardRoute
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
       {showNavbar && (
         <Navbar
           darkMode={darkMode}

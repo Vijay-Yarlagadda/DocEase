@@ -20,7 +20,7 @@ const AuthInput = ({
     <div>
       <label
         htmlFor={id}
-        className="block text-sm font-medium text-slate-300 mb-2"
+        className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
       >
         {label}
       </label>
@@ -45,7 +45,7 @@ const AuthInput = ({
             type="button"
             onClick={onTogglePassword}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition-colors"
           >
             {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
           </button>
