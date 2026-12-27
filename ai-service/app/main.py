@@ -16,7 +16,7 @@ from app.pipeline import run_full_pipeline
 app = FastAPI(
     title="DocEase AI Document Intelligence Service",
     version="1.0.0",
-    description="MobileNetV2 classification, EasyOCR extraction, and FLAN-T5 summarization for DocEase.",
+    description="Zero-shot CLIP classification, EasyOCR extraction, and FLAN-T5 summarization for DocEase.",
 )
 
 app.add_middleware(

@@ -58,7 +58,7 @@ router.get('/status', async (req, res) => {
 
 /**
  * POST /api/ai/analyze/:docId
- * Runs MobileNetV2 -> EasyOCR -> Field Extraction -> FLAN-T5 on a document stored in Cloudinary
+ * Runs CLIP (Zero-Shot) -> EasyOCR -> Field Extraction -> FLAN-T5 on a document stored in Cloudinary
  * and saves results on documents/{docId} WITHOUT altering the original file.
  */
 router.post('/analyze/:docId', requireRole('patient', 'doctor'), async (req, res) => {

@@ -10,10 +10,10 @@ from app.config import SUMMARY_DISCLAIMER
 
 def run_full_pipeline(file_url: str, file_name: str = "", mime_type: str = "") -> dict[str, Any]:
     """
-    Runs the 3-stage DocEase AI Document Intelligence pipeline:
-      1. MobileNetV2 -> document type classification (never disease diagnosis)
-      2. EasyOCR     -> text extraction + regex lab values/dates
-      3. FLAN-T5     -> plain-language summary (with non-diagnostic disclaimer)
+    Runs the 3-stage DocEase AI Document Intelligence pipeline (100% pretrained, zero training):
+      1. EasyOCR          -> text extraction + regex lab values/dates
+      2. CLIP + OCR Fusion -> document type classification (never disease diagnosis)
+      3. FLAN-T5          -> plain-language summary (with non-diagnostic disclaimer)
     """
     started = time.perf_counter()
 
@@ -21,11 +21,11 @@ def run_full_pipeline(file_url: str, file_name: str = "", mime_type: str = "") -
     effective_mime = mime_type or content_type
     images = bytes_to_images(data, content_type=effective_mime, file_name=file_name)
 
-    # Stage 1: Document classification on the first page/image
-    classification = document_classifier.classify(images[0])
-
-    # Stage 2: OCR text & structured pattern extraction across rendered pages
+    # Stage 1: OCR text & structured pattern extraction across rendered pages
     ocr_result = ocr_extractor.extract(images)
+
+    # Stage 2: Hybrid multimodal classification (CLIP visual + OCR text cues)
+    classification = document_classifier.classify(images[0], ocr_text=ocr_result["rawText"])
 
     # Stage 3: Plain-language summarization (gracefully skipped if text is too short, e.g. X-ray)
     if ocr_result["rawText"] and len(ocr_result["rawText"]) >= 20:

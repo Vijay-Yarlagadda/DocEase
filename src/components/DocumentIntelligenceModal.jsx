@@ -149,7 +149,7 @@ const DocumentIntelligenceModal = ({
                   Document Intelligence — {localDoc.fileName}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  MobileNetV2 Classification · EasyOCR Extraction · FLAN-T5 Summary
+                  CLIP Classification · EasyOCR Extraction · FLAN-T5 Summary
                 </p>
               </div>
             </div>
@@ -227,16 +227,16 @@ const DocumentIntelligenceModal = ({
               {isProcessing && (
                 <div className="rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 p-4 text-xs text-teal-800 dark:text-teal-200 flex items-center gap-3">
                   <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin shrink-0" />
-                  Running MobileNetV2 classification, EasyOCR text extraction, and FLAN-T5 summarization. The first run can take 1–2 minutes while models download.
+                  Running zero-shot CLIP classification, EasyOCR text extraction, and FLAN-T5 summarization. The first run can take 1–2 minutes while models download.
                 </div>
               )}
 
-              {/* 1. Category / MobileNetV2 */}
+              {/* 1. Category / CLIP Zero-Shot */}
               <section className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                     <Tag className="w-4 h-4 text-primary dark:text-teal-400" />
-                    Document Category (MobileNetV2)
+                    Document Category (CLIP Zero-Shot)
                   </h3>
                   {localDoc.categoryOverride ? (
                     <span className="px-2 py-0.5 text-[10px] font-semibold uppercase rounded border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">
@@ -259,6 +259,19 @@ const DocumentIntelligenceModal = ({
                     <span className="block mt-1 text-slate-500">{classification.message}</span>
                   )}
                 </p>
+
+                {Array.isArray(classification.evidence) && classification.evidence.length > 0 && !localDoc.categoryOverride && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {classification.evidence.map((ev, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2 py-0.5 text-[11px] rounded border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300"
+                      >
+                        {ev}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
                 {canEdit && (
                   <div className="flex items-center gap-2 pt-1">

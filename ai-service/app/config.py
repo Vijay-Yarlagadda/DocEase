@@ -23,13 +23,8 @@ CATEGORY_LABELS = {
 
 AI_SERVICE_API_KEY = os.getenv("AI_SERVICE_API_KEY", "").strip()
 
-RAW_WEIGHTS_PATH = os.getenv("CLASSIFIER_WEIGHTS_PATH", "./models_weights/mobilenetv2_docease.pth")
-CLASSIFIER_WEIGHTS_PATH = (
-    Path(RAW_WEIGHTS_PATH)
-    if Path(RAW_WEIGHTS_PATH).is_absolute()
-    else (SERVICE_ROOT / RAW_WEIGHTS_PATH).resolve()
-)
-CLASSIFIER_CONFIDENCE_THRESHOLD = float(os.getenv("CLASSIFIER_CONFIDENCE_THRESHOLD", "0.55"))
+CLIP_MODEL_NAME = os.getenv("CLIP_MODEL_NAME", "openai/clip-vit-base-patch32")
+CLASSIFIER_CONFIDENCE_THRESHOLD = float(os.getenv("CLASSIFIER_CONFIDENCE_THRESHOLD", "0.45"))
 
 EASYOCR_LANGS = [lang.strip() for lang in os.getenv("EASYOCR_LANGS", "en").split(",") if lang.strip()]
 EASYOCR_USE_GPU = os.getenv("EASYOCR_USE_GPU", "false").lower() == "true"

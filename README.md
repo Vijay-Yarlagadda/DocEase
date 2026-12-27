@@ -4,10 +4,10 @@
 [![Firebase](https://img.shields.io/badge/Firebase-Latest-orange?logo=firebase)](https://firebase.google.com)
 [![Node.js](https://img.shields.io/badge/Node.js-22-green?logo=node.js)](https://nodejs.org)
 [![Vite](https://img.shields.io/badge/Vite-5.0-purple?logo=vite)](https://vitejs.dev)
-[![Python AI](https://img.shields.io/badge/AI-MobileNetV2%20%7C%20EasyOCR%20%7C%20FLAN--T5-teal)](#ai-document-intelligence-pipeline)
+[![Python AI](https://img.shields.io/badge/AI-CLIP%20%7C%20EasyOCR%20%7C%20FLAN--T5-teal)](#ai-document-intelligence-pipeline)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-> **Not another "Hospital Management System."** DocEase is a **Patient-Owned Intelligent Health Vault & Consent-Based Clinical Exchange** powered by a 3-stage AI document pipeline (**MobileNetV2 + EasyOCR + FLAN-T5**).
+> **Not another "Hospital Management System."** DocEase is a **Patient-Owned Intelligent Health Vault & Consent-Based Clinical Exchange** powered by a **100% pretrained, zero-training** 3-stage AI document pipeline (**OpenAI CLIP + EasyOCR + FLAN-T5**).
 
 Instead of centering the platform around hospital billing or admin CRUD, DocEase puts **the patient** at the center of their lifelong medical records — giving them zero-trust, revocable sharing controls, automated document organization, OCR extraction, and plain-language report summaries.
 
@@ -29,7 +29,7 @@ Instead of centering the platform around hospital billing or admin CRUD, DocEase
 
 DocEase uses **three focused, pretrained AI models** chained in a single asynchronous pipeline (always keeping the original uploaded document intact and displaying a non-diagnostic disclaimer):
 
-1. **MobileNetV2 (Document Classifier)** — Identifies the document type (`Prescription`, `Lab Report`, `X-Ray`, `Medical Scan`, `Other`) with a confidence score and manual override option. *Does not diagnose diseases or interpret X-ray abnormalities.*
+1. **OpenAI CLIP (Zero-Shot Document Classifier)** — Identifies the document type (`Prescription`, `Lab Report`, `X-Ray`, `Medical Scan`, `Other`) using multi-prompt ensembling with confidence score and manual override — **zero custom training required**. *Does not diagnose diseases or interpret X-ray abnormalities.*
 2. **EasyOCR (Text Extractor)** — Extracts readable text from images and PDF page renders, plus regex-based extraction of key fields (dates, test names, numeric values, units). *Always editable/verifiable by the user.*
 3. **FLAN-T5 (Report Summarizer)** — Turns cleaned OCR text into a concise, plain-language summary preserving values, units, and dates without inventing medical conclusions. *For informational purposes only, not medical advice.*
 
@@ -41,7 +41,7 @@ Beyond the core requirements, the following high-impact features are added to ma
 
 - **Time-Limited Consent Sharing** — Share individual documents with expiry options (`24 hours`, `7 days`, `Until Revoked`) enforced on the backend, not just hidden in the UI.
 - **Immutable Access Audit Trail** — Log every `SHARED`, `VIEWED`, `DOWNLOADED`, `REVOKED`, and `AI_PROCESSED` event so patients can see exactly who accessed each record and when.
-- **Human-in-the-Loop AI Review** — Display MobileNetV2 confidence percentage, let users correct misclassified documents, and show a **side-by-side view** (Original Document | Extracted Text | Simplified Summary).
+- **Human-in-the-Loop AI Review** — Display CLIP classification confidence percentage, let users correct misclassified documents, and show a **side-by-side view** (Original Document | Extracted Text | Simplified Summary).
 - **Pre-Visit AI Consultation Brief (Doctor View)** — For each accepted appointment, aggregate summaries *only* from documents explicitly shared for that patient/visit into one scannable pre-consultation brief.
 - **Structured Digital Prescription & Printable PDF** — Replace plain-text prescription notes with structured medicine rows (name, dosage, frequency, duration, notes) exportable/printable as a clean clinic sheet.
 - **Model Evaluation Report & Metrics** — Include a reproducible Jupyter/Colab notebook (`ai-service/evaluation/`) with Accuracy, Precision, Recall, F1, and Confusion Matrix for MobileNetV2 transfer learning.
@@ -57,7 +57,7 @@ Beyond the core requirements, the following high-impact features are added to ma
 - [x] **Part 1 — Stabilization, Security & Flat UI Redesign**: Removed gradients/glows for a clean flat Teal + Slate theme, fixed existing `date` vs `appointmentDate` & hospital-scoping bugs, fixed `/doctor/records` and `/admin/hospital-profile` links, fixed Firestore delete rule, added Firebase `signOut`, removed hardcoded secrets, and untracked `users.json`.
 - [x] **Part 2 — Unified Node.js + Express Backend & Resend Email API**: Created `backend/` Express REST API with Firebase Admin token verification, role/privacy middleware, centralized Resend email notifications (aligned with Vercel `api/` serverless endpoint), Contact form integration, and working `npm run start`. *(Local setup: install `backend/` deps + drop `backend/serviceAccountKey.json`.)*
 - [x] **Part 3 — Consent-Based Sharing Firewall & Immutable Audit Logs**: Added backend-enforced per-document sharing (`documentPermissions`, `24h`/`7d`/`30d`/`until_revoked` expiry, instant revoke), immutable `auditLogs` (`SHARED`, `REVOKED`, `VIEWED`, `DOWNLOADED`, `DELETED`, `ACCESS_DENIED_EXPIRED`), strict `forbidMedicalAdminAccess` blocking Hospital & Super Admin from private files, and patient/doctor consent UI modals.
-- [x] **Part 4 — Python AI Microservice (FastAPI)**: Created `ai-service/` with MobileNetV2 document classifier (honest checkpoint detection, no fake predictions), EasyOCR text + structured lab-value extraction (with PyMuPDF PDF-to-image conversion), FLAN-T5 plain-language summarization with grounded prompts & disclaimers, and a reproducible Colab evaluation notebook (`ai-service/evaluation/train_mobilenetv2_colab.ipynb`). *(Local setup: install Python 3.11 + `pip install -r requirements.txt`.)*
+- [x] **Part 4 — Python AI Microservice (FastAPI)**: Created `ai-service/` with zero-shot **OpenAI CLIP (`openai/clip-vit-base-patch32`)** document classifier (zero custom training required), **EasyOCR** text + structured lab-value extraction (with PyMuPDF PDF-to-image conversion), and **FLAN-T5** plain-language summarization with grounded prompts & disclaimers. *(Optional MobileNetV2 transfer-learning comparison notebook retained at `ai-service/evaluation/train_mobilenetv2_colab.ipynb`.)*
 - [x] **Part 5 — End-to-End AI Processing Integration**: Wired Upload → Express backend (`/api/ai/analyze/:docId`, `/category/:docId`, `/ocr-text/:docId`, `/status`) → FastAPI AI service → Firestore status (`processing`/`completed`/`failed`) + immutable `AI_PROCESSED`/`CATEGORY_UPDATED` audit logs + side-by-side **Original | AI Summary | Lab Values | Verified OCR Text** modal with manual category override and medical disclaimers.
 - [x] **Part 6 — Structured Consultations, Prescriptions & Medical Timeline**: Upgraded doctor reports to structured digital prescriptions (dynamic medicine rows + clinic-ready printable PDF via `PrescriptionPrintView`), added **Pre-Visit AI Consultation Brief** for doctors on authorized appointment documents, and built the unified chronological **Medical History Timeline** (`/patient/timeline`).
 - [x] **Part 7 — Verification, Architecture & Final-Year Docs**: Completed full-stack syntax verification (96 frontend files, all backend/API files, all 7 AI Python modules), secret/gradient audits, Mermaid system architecture diagram, REST API reference, deployment guide, and viva talking points in [DEPLOYMENT.md](DEPLOYMENT.md).
