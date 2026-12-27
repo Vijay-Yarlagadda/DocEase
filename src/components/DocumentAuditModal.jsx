@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, History, Eye, Download, Share2, Ban, Trash2, AlertTriangle } from 'lucide-react'
+import { X, History, Eye, Download, Share2, Ban, Trash2, AlertTriangle, FileSearch, Tag } from 'lucide-react'
 import { getPatientAuditLogs } from '../services/consentService'
 import { useToast } from './Toast'
 
@@ -11,6 +11,8 @@ const ACTION_META = {
   DOWNLOADED: { label: 'Downloaded', icon: Download, badge: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700' },
   DELETED: { label: 'Deleted', icon: Trash2, badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800' },
   ACCESS_DENIED_EXPIRED: { label: 'Expired Access Blocked', icon: AlertTriangle, badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800' },
+  AI_PROCESSED: { label: 'AI Analyzed', icon: FileSearch, badge: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800' },
+  CATEGORY_UPDATED: { label: 'Category Updated', icon: Tag, badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800' },
 }
 
 const DocumentAuditModal = ({ document: docItem, onClose }) => {

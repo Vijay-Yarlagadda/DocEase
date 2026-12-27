@@ -14,6 +14,8 @@ import {
   ShieldCheck,
   Ban,
   AlertTriangle,
+  FileSearch,
+  Tag,
 } from 'lucide-react'
 import { AuthContext } from '../../context/AuthContext'
 import { getPatientDocuments } from '../../services/documentService'
@@ -26,6 +28,8 @@ import {
 import FilePreviewModal from '../../components/FilePreviewModal'
 import ShareDocumentModal from '../../components/ShareDocumentModal'
 import DocumentAuditModal from '../../components/DocumentAuditModal'
+import DocumentIntelligenceModal from '../../components/DocumentIntelligenceModal'
+import { DOCUMENT_CATEGORIES, CATEGORY_LABEL_MAP } from '../../services/aiService'
 import { useToast } from '../../components/Toast'
 import { db } from '../../services/firebase'
 import { doc, getDoc } from 'firebase/firestore'
@@ -38,6 +42,8 @@ const ACTION_LABELS = {
   DOWNLOADED: { label: 'Downloaded', icon: Download, badge: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700' },
   DELETED: { label: 'Deleted', icon: Trash2, badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800' },
   ACCESS_DENIED_EXPIRED: { label: 'Expired Blocked', icon: AlertTriangle, badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800' },
+  AI_PROCESSED: { label: 'AI Analyzed', icon: FileSearch, badge: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800' },
+  CATEGORY_UPDATED: { label: 'Category Updated', icon: Tag, badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800' },
 }
 
 const formatDateSafe = (val) => {
@@ -56,6 +62,8 @@ const PatientDocuments = () => {
   const [previewDocument, setPreviewDocument] = useState(null)
   const [shareTarget, setShareTarget] = useState(null)
   const [auditTarget, setAuditTarget] = useState(null)
+  const [aiTarget, setAiTarget] = useState(null)
+  const [categoryFilter, setCategoryFilter] = useState('all')
   const [expandedGroups, setExpandedGroups] = useState({})
   const { showSuccess, showError } = useToast()
 
@@ -173,13 +181,16 @@ const PatientDocuments = () => {
   }
 
   const groupedDocuments = useMemo(() => {
-    return documents.reduce((acc, d) => {
+    const filtered = categoryFilter === 'all'
+      ? documents
+      : documents.filter((d) => (d.category || 'other') === categoryFilter)
+    return filtered.reduce((acc, d) => {
       const key = d.doctorName || 'Personal Records'
       if (!acc[key]) acc[key] = []
       acc[key].push(d)
       return acc
     }, {})
-  }, [documents])
+  }, [documents, categoryFilter])
 
   useEffect(() => {
     if (!user) return
@@ -243,6 +254,19 @@ const PatientDocuments = () => {
             <History className="w-4 h-4" />
             Access Activity
           </button>
+          {activeTab === 'vault' && documents.length > 0 && (
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="dashboard-input text-xs py-2 ml-auto w-auto max-w-[200px]"
+              aria-label="Filter by document category"
+            >
+              <option value="all">All Categories</option>
+              {DOCUMENT_CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
+            </select>
+          )}
         </div>
       </motion.div>
 
@@ -301,6 +325,27 @@ const PatientDocuments = () => {
                                     <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{docItem.fileName}</p>
                                     <div className="flex items-center gap-2 flex-wrap mt-1 text-xs text-slate-500 dark:text-slate-400">
                                       <span>Uploaded {formatDateSafe(docItem.uploadedAt)}</span>
+                                      {docItem.category && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-medium">
+                                          <Tag className="w-3 h-3" />
+                                          {CATEGORY_LABEL_MAP[docItem.category] || docItem.category}
+                                        </span>
+                                      )}
+                                      {docItem.aiStatus === 'completed' && (
+                                        <span className="px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-medium">
+                                          AI Ready
+                                        </span>
+                                      )}
+                                      {docItem.aiStatus === 'processing' && (
+                                        <span className="px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-medium">
+                                          Processing...
+                                        </span>
+                                      )}
+                                      {docItem.aiStatus === 'failed' && (
+                                        <span className="px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 font-medium">
+                                          AI Failed
+                                        </span>
+                                      )}
                                       {sharedCount > 0 && (
                                         <span className="px-2 py-0.5 rounded border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-medium">
                                           Shared with {sharedCount} {sharedCount === 1 ? 'doctor' : 'doctors'}
@@ -316,6 +361,13 @@ const PatientDocuments = () => {
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2">
+                                  <button
+                                    onClick={() => setAiTarget(docItem)}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-primary bg-primary text-white hover:bg-primary-dark transition-colors"
+                                  >
+                                    <FileSearch className="w-3.5 h-3.5" />
+                                    AI Insights
+                                  </button>
                                   <button
                                     onClick={() => setShareTarget(docItem)}
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors"
@@ -439,6 +491,15 @@ const PatientDocuments = () => {
         }}
       />
       <DocumentAuditModal document={auditTarget} onClose={() => setAuditTarget(null)} />
+      <DocumentIntelligenceModal
+        document={aiTarget}
+        canEdit
+        onClose={() => setAiTarget(null)}
+        onUpdated={(updatedDoc) => {
+          setDocuments((prev) => prev.map((d) => (d.id === updatedDoc.id ? { ...d, ...updatedDoc } : d)))
+          setAiTarget(updatedDoc)
+        }}
+      />
     </div>
   )
 }

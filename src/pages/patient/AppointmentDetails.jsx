@@ -1,14 +1,16 @@
 import { useState, useEffect, useContext, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Calendar, Clock, MapPin, Stethoscope, UploadCloud, FileText, Trash2, Eye, AlertCircle, ArrowLeft, Camera, User, Download } from 'lucide-react'
+import { Calendar, Clock, MapPin, Stethoscope, UploadCloud, FileText, Trash2, Eye, AlertCircle, ArrowLeft, Camera, User, Download, FileSearch } from 'lucide-react'
 import { getAppointmentById, deleteAppointment } from '../../services/appointmentService'
 import { getDocumentsForAppointment, createPatientDocument, deletePatientDocument } from '../../services/documentService'
 import { uploadFileToCloudinary } from '../../services/cloudinaryService'
 import { getReportForAppointment } from '../../services/reportService'
+import { analyzeDocument } from '../../services/aiService'
 import { AuthContext } from '../../context/AuthContext'
 import { useToast } from '../../components/Toast'
 import FilePreviewModal from '../../components/FilePreviewModal'
+import DocumentIntelligenceModal from '../../components/DocumentIntelligenceModal'
 import { formatDoctorName } from '../../utils/userProfile'
 
 const AppointmentDetails = () => {
@@ -26,6 +28,7 @@ const AppointmentDetails = () => {
   const [uploading, setUploading] = useState(false)
   const [progress, setProgress] = useState(0)
   const [previewDocument, setPreviewDocument] = useState(null)
+  const [aiTarget, setAiTarget] = useState(null)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -96,12 +99,22 @@ const AppointmentDetails = () => {
         uploadedByRole: 'patient'
       })
       
-      showSuccess('Document uploaded successfully')
-      
-      // Refresh documents
+      showSuccess('Document uploaded successfully. Starting AI analysis...')
+
+      // Refresh documents right away
       const docs = await getDocumentsForAppointment(appointmentId, user)
       setDocuments(docs)
       setProgress(0)
+
+      // Trigger AI pipeline asynchronously (non-blocking so uploads stay fast)
+      analyzeDocument(newDocId)
+        .then(async () => {
+          const refreshed = await getDocumentsForAppointment(appointmentId, user)
+          setDocuments(refreshed)
+        })
+        .catch((aiErr) => {
+          console.warn('[AI Auto-Analyze] Skipped or offline:', aiErr.message)
+        })
     } catch (err) {
       showError(err.message || 'Upload failed')
     } finally {
@@ -283,6 +296,9 @@ const AppointmentDetails = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
+                      <button onClick={() => setAiTarget(doc)} className="btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
+                        <FileSearch className="w-3.5 h-3.5" /> AI Insights
+                      </button>
                       <button onClick={() => setPreviewDocument(doc)} className="btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
                         <Eye className="w-3.5 h-3.5" /> View
                       </button>
@@ -331,6 +347,15 @@ const AppointmentDetails = () => {
       )}
 
       <FilePreviewModal document={previewDocument} onClose={() => setPreviewDocument(null)} />
+      <DocumentIntelligenceModal
+        document={aiTarget}
+        canEdit
+        onClose={() => setAiTarget(null)}
+        onUpdated={(updatedDoc) => {
+          setDocuments((prev) => prev.map((d) => (d.id === updatedDoc.id ? { ...d, ...updatedDoc } : d)))
+          setAiTarget(updatedDoc)
+        }}
+      />
     </div>
   )
 }

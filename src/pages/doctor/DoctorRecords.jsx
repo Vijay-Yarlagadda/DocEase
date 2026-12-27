@@ -1,9 +1,11 @@
 import { useEffect, useState, useContext } from 'react'
 import { motion } from 'framer-motion'
-import { FileText, Download, Eye, ShieldCheck, Clock } from 'lucide-react'
+import { FileText, Download, Eye, ShieldCheck, Clock, FileSearch, Tag } from 'lucide-react'
 import { AuthContext } from '../../context/AuthContext'
 import { getSharedDocumentsForDoctor, accessDocument } from '../../services/consentService'
+import { CATEGORY_LABEL_MAP } from '../../services/aiService'
 import FilePreviewModal from '../../components/FilePreviewModal'
+import DocumentIntelligenceModal from '../../components/DocumentIntelligenceModal'
 import { useToast } from '../../components/Toast'
 
 const DoctorRecords = () => {
@@ -11,6 +13,7 @@ const DoctorRecords = () => {
   const [documents, setDocuments] = useState([])
   const [loading, setLoading] = useState(true)
   const [previewDocument, setPreviewDocument] = useState(null)
+  const [aiTarget, setAiTarget] = useState(null)
   const [backendError, setBackendError] = useState('')
   const { showError } = useToast()
 
@@ -113,6 +116,12 @@ const DoctorRecords = () => {
                       <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{docItem.fileName}</p>
                       <div className="flex items-center gap-2 flex-wrap mt-1 text-xs text-slate-500 dark:text-slate-400">
                         <span>{docItem.patientName || docItem.patientEmail || 'Patient'}</span>
+                        {docItem.category && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-medium">
+                            <Tag className="w-3 h-3" />
+                            {CATEGORY_LABEL_MAP[docItem.category] || docItem.category}
+                          </span>
+                        )}
                         {docItem.expiresAtIso ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-medium">
                             <Clock className="w-3 h-3" />
@@ -127,6 +136,13 @@ const DoctorRecords = () => {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() => setAiTarget(docItem)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white transition-colors"
+                    >
+                      <FileSearch className="w-3.5 h-3.5" />
+                      AI Summary
+                    </button>
                     <button
                       onClick={() => handleOpen(docItem, 'view')}
                       className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
@@ -150,6 +166,15 @@ const DoctorRecords = () => {
       </motion.div>
 
       <FilePreviewModal document={previewDocument} onClose={() => setPreviewDocument(null)} />
+      <DocumentIntelligenceModal
+        document={aiTarget}
+        canEdit={false}
+        onClose={() => setAiTarget(null)}
+        onUpdated={(updatedDoc) => {
+          setDocuments((prev) => prev.map((d) => (d.id === updatedDoc.id ? { ...d, ...updatedDoc } : d)))
+          setAiTarget(updatedDoc)
+        }}
+      />
     </div>
   )
 }
