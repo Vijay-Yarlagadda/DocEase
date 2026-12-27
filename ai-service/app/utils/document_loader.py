@@ -1,7 +1,7 @@
 import io
 from urllib.parse import urlparse
 import httpx
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF
 from PIL import Image
 from app.config import MAX_DOWNLOAD_BYTES, DOWNLOAD_TIMEOUT_SECONDS, MAX_OCR_PAGES
 
