@@ -98,6 +98,17 @@ service cloud.firestore {
       allow update, delete: if isSignedIn() && request.auth.uid == resource.data.doctorId;
     }
 
+    // Document Permissions (Consent Firewall — Part 3)
+    // - Created/updated/revoked ONLY via backend Admin SDK to enforce expiry & audit logging.
+    // - Owning patient can read their permission records. Admins/Super Admins blocked.
+    match /documentPermissions/{permId} {
+      allow read: if isSignedIn() && (
+        resource.data.patientUid == request.auth.uid ||
+        resource.data.doctorId == request.auth.uid
+      );
+      allow write: if false;
+    }
+
     // Document Audit Logs (Part 3 — immutable append-only logs)
     // - Created via backend Admin SDK; patients can read logs for their own documents.
     match /auditLogs/{logId} {

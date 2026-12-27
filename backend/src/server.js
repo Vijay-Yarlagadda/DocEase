@@ -8,6 +8,7 @@ import healthRoutes from './routes/health.js'
 import authRoutes from './routes/auth.js'
 import emailRoutes from './routes/emails.js'
 import contactRoutes from './routes/contact.js'
+import documentRoutes from './routes/documents.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -44,6 +45,7 @@ app.use('/api/health', healthRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/emails', emailRoutes)
 app.use('/api/contact', contactRoutes)
+app.use('/api/documents', documentRoutes)
 
 app.use('/api/*', (req, res) => {
   res.status(404).json({ success: false, error: `Endpoint not found: ${req.method} ${req.originalUrl}` })
