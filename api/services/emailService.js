@@ -1,67 +1,85 @@
-import nodemailer from 'nodemailer'
 import dotenv from 'dotenv'
 dotenv.config()
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail', // Standard configuration for Gmail
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS, // Needs an App Password from Gmail
-  },
-})
+const getResendKey = () => process.env.RESEND_API_KEY
+const getFromAddress = () => {
+  const from = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev'
+  return from.includes('<') ? from : `DocEase <${from}>`
+}
 
-const FROM_EMAIL = process.env.SMTP_USER || 'docease@gmail.com'
+const escapeHtml = (value = '') =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+const cleanDoctorName = (name = '') =>
+  `Dr. ${String(name).replace(/^(dr\.?\s*)+/gi, '').trim()}`
 
 const sendEmail = async ({ to, subject, html }) => {
+  const apiKey = getResendKey()
+  if (!apiKey) {
+    return { success: false, error: 'Missing RESEND_API_KEY environment variable.' }
+  }
+
   try {
-    const info = await transporter.sendMail({
-      from: `"DocEase" <${FROM_EMAIL}>`,
-      to,
-      subject,
-      html,
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: getFromAddress(),
+        to: Array.isArray(to) ? to : [to],
+        subject,
+        html,
+      }),
     })
-    console.log(`Email sent to ${to}:`, info.messageId)
-    return { success: true, id: info.messageId }
+
+    const data = await response.json()
+    if (!response.ok) {
+      console.error('Resend API error:', data)
+      return { success: false, error: data?.message || 'Failed to send email via Resend.' }
+    }
+
+    return { success: true, id: data?.id || null }
   } catch (error) {
-    console.error('Error sending email via Nodemailer:', error)
+    console.error('Error sending email via Resend:', error)
     return { success: false, error: error.message }
   }
 }
 
-// ----------------------------------------------------------------------
-// EMAIL TEMPLATES
-// ----------------------------------------------------------------------
-
 const baseStyles = `
-  body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; margin: 0; padding: 40px 20px; }
-  .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
-  .header { background: #14b8a6; padding: 32px 24px; text-align: center; }
-  .header h1 { color: #ffffff; margin: 0; font-size: 24px; }
-  .content { padding: 32px 24px; }
-  .content p { line-height: 1.6; margin-bottom: 16px; color: #334155; }
-  .footer { background: #f1f5f9; padding: 24px; text-align: center; font-size: 14px; color: #64748b; }
-  .button { display: inline-block; background: #14b8a6; color: #ffffff !important; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; margin-top: 16px; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; margin: 0; padding: 32px 16px; }
+  .container { max-width: 580px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+  .header { background: #0f766e; padding: 24px; }
+  .header h1 { color: #ffffff; margin: 0; font-size: 20px; }
+  .header p { color: #ccfbf1; margin: 4px 0 0; font-size: 12px; }
+  .content { padding: 28px 24px; }
+  .content p { line-height: 1.6; margin-bottom: 14px; font-size: 14px; color: #334155; }
+  .footer { background: #f1f5f9; border-top: 1px solid #e2e8f0; padding: 16px 24px; text-align: center; font-size: 12px; color: #64748b; }
   .box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin: 16px 0; }
-  .box-item { margin-bottom: 8px; }
+  .box-item { margin-bottom: 6px; font-size: 14px; color: #334155; }
   .box-item strong { color: #0f172a; }
 `
 
 const getLayout = (title, body) => `
-<!DOCTYPE html>
+<!doctype html>
 <html>
 <head>
-  <meta charset="utf-8">
-  <title>${title}</title>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(title)}</title>
   <style>${baseStyles}</style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <h1>DocEase</h1>
+      <p>Patient-Owned Health Vault &amp; Clinical Exchange</p>
     </div>
-    <div class="content">
-      ${body}
-    </div>
+    <div class="content">${body}</div>
     <div class="footer">
       <p>This is an automated message from DocEase. Please do not reply directly to this email.</p>
     </div>
@@ -70,134 +88,147 @@ const getLayout = (title, body) => `
 </html>
 `
 
-export const sendDoctorCredentials = async (email, name, password, hospitalName, hospitalEmail) => {
-  const html = getLayout(
-    'Welcome to DocEase',
-    `
-    <h2>Welcome aboard, Dr. ${name.replace(/^(dr\.?\s*)+/gi, '').trim()}!</h2>
-    <p>Your Doctor account has been successfully created by the administration at <strong>${hospitalName || 'your hospital'}</strong>.</p>
-    <div class="box">
-      <div class="box-item"><strong>Hospital Name:</strong> ${hospitalName || 'DocEase Hospital'}</div>
-      ${hospitalEmail ? `<div class="box-item"><strong>Hospital Contact Email:</strong> ${hospitalEmail}</div>` : ''}
-      <div class="box-item"><strong>Your Login Email:</strong> ${email}</div>
-      <div class="box-item"><strong>Temporary Password:</strong> ${password}</div>
-    </div>
-    <p>Please log in and change your password immediately upon your first login for security purposes.</p>
-    `
-  )
-  return sendEmail({ to: email, subject: 'Your DocEase Account Credentials', html })
-}
+export const sendPatientWelcome = (email, name) =>
+  sendEmail({
+    to: email,
+    subject: 'Welcome to DocEase — Your Health Vault Is Ready',
+    html: getLayout('Welcome to DocEase', `<h2>Hello ${escapeHtml(name || 'there')},</h2><p>Your DocEase patient account is ready.</p>`),
+  })
 
-export const sendAppointmentBookedToDoctor = async (doctorEmail, patientName, date, time) => {
-  const html = getLayout(
-    'New Appointment Request',
-    `
-    <h2>New Appointment Request</h2>
-    <p>You have a new appointment request from <strong>${patientName}</strong>.</p>
-    <div class="box">
-      <div class="box-item"><strong>Date:</strong> ${date}</div>
-      <div class="box-item"><strong>Time:</strong> ${time}</div>
-    </div>
-    <p>Please log in to your dashboard to review and approve or reject this request.</p>
-    `
-  )
-  return sendEmail({ to: doctorEmail, subject: 'New Appointment Request - DocEase', html })
-}
+export const sendDoctorCredentials = (email, name, password, hospitalName, hospitalEmail) =>
+  sendEmail({
+    to: email,
+    subject: 'Your DocEase Account Credentials',
+    html: getLayout(
+      'Welcome to DocEase',
+      `
+      <h2>Welcome aboard, ${escapeHtml(cleanDoctorName(name))}</h2>
+      <p>Your doctor account has been created by <strong>${escapeHtml(hospitalName || 'your hospital')}</strong>.</p>
+      <div class="box">
+        <div class="box-item"><strong>Hospital:</strong> ${escapeHtml(hospitalName || 'DocEase Provider')}</div>
+        ${hospitalEmail ? `<div class="box-item"><strong>Hospital Contact:</strong> ${escapeHtml(hospitalEmail)}</div>` : ''}
+        <div class="box-item"><strong>Login Email:</strong> ${escapeHtml(email)}</div>
+        <div class="box-item"><strong>Temporary Password:</strong> ${escapeHtml(password)}</div>
+      </div>
+      <p>Please change your password immediately upon first login.</p>
+      `
+    ),
+  })
 
-export const sendAppointmentStatusToPatient = async (patientEmail, patientName, doctorName, date, time, status) => {
-  const isApproved = status === 'approved'
-  const html = getLayout(
-    `Appointment ${isApproved ? 'Approved' : 'Rejected'}`,
-    `
-    <h2>Hello ${patientName},</h2>
-    <p>Your appointment request with <strong>${doctorName}</strong> has been <strong>${status}</strong>.</p>
-    <div class="box">
-      <div class="box-item"><strong>Date:</strong> ${date}</div>
-      <div class="box-item"><strong>Time:</strong> ${time}</div>
-    </div>
-    ${isApproved ? '<p>You can now upload your medical documents from your patient portal.</p>' : '<p>Please feel free to browse and book another available slot.</p>'}
-    `
-  )
-  return sendEmail({ to: patientEmail, subject: `Appointment ${isApproved ? 'Approved' : 'Rejected'} - DocEase`, html })
-}
+export const sendAppointmentBookedToDoctor = (doctorEmail, patientName, date, time) =>
+  sendEmail({
+    to: doctorEmail,
+    subject: 'New Appointment Request — DocEase',
+    html: getLayout(
+      'New Appointment Request',
+      `
+      <h2>New Appointment Request</h2>
+      <p>You have a new request from <strong>${escapeHtml(patientName)}</strong>.</p>
+      <div class="box">
+        <div class="box-item"><strong>Date:</strong> ${escapeHtml(date)}</div>
+        <div class="box-item"><strong>Time:</strong> ${escapeHtml(time)}</div>
+      </div>
+      `
+    ),
+  })
 
-export const sendAppointmentCancelled = async (email, oppositeName, date, time) => {
-  const html = getLayout(
-    'Appointment Cancelled',
-    `
-    <h2>Appointment Cancellation Notice</h2>
-    <p>Your upcoming appointment with <strong>${oppositeName}</strong> has been cancelled.</p>
-    <div class="box">
-      <div class="box-item"><strong>Date:</strong> ${date}</div>
-      <div class="box-item"><strong>Time:</strong> ${time}</div>
-    </div>
-    <p>We apologize for any inconvenience this may cause.</p>
-    `
-  )
-  return sendEmail({ to: email, subject: 'Appointment Cancelled - DocEase', html })
-}
+export const sendAppointmentStatusToPatient = (patientEmail, patientName, doctorName, date, time, status) =>
+  sendEmail({
+    to: patientEmail,
+    subject: `Appointment ${escapeHtml(status)} — DocEase`,
+    html: getLayout(
+      'Appointment Status Update',
+      `
+      <h2>Hello ${escapeHtml(patientName)},</h2>
+      <p>Your appointment with <strong>${escapeHtml(cleanDoctorName(doctorName))}</strong> has been marked as <strong>${escapeHtml(status)}</strong>.</p>
+      <div class="box">
+        <div class="box-item"><strong>Date:</strong> ${escapeHtml(date)}</div>
+        <div class="box-item"><strong>Time:</strong> ${escapeHtml(time)}</div>
+      </div>
+      `
+    ),
+  })
 
-export const sendHospitalSubmittedToSuperAdmin = async (adminEmail, hospitalName) => {
-  const html = getLayout(
-    'New Hospital Registration',
-    `
-    <h2>New Registration Pending Verification</h2>
-    <p>A new hospital, <strong>${hospitalName}</strong>, has submitted their registration and is awaiting verification.</p>
-    <p>Please log in to the Super Admin portal to review their details and approve or reject the request.</p>
-    `
-  )
-  return sendEmail({ to: adminEmail, subject: 'Action Required: New Hospital Registration', html })
-}
+export const sendAppointmentCancelled = (email, oppositeName, date, time) =>
+  sendEmail({
+    to: email,
+    subject: 'Appointment Cancelled — DocEase',
+    html: getLayout(
+      'Appointment Cancelled',
+      `
+      <h2>Appointment Cancelled</h2>
+      <p>Your upcoming appointment with <strong>${escapeHtml(oppositeName)}</strong> has been cancelled.</p>
+      <div class="box">
+        <div class="box-item"><strong>Date:</strong> ${escapeHtml(date)}</div>
+        <div class="box-item"><strong>Time:</strong> ${escapeHtml(time)}</div>
+      </div>
+      `
+    ),
+  })
 
-export const sendHospitalVerificationStatus = async (hospitalEmail, hospitalName, status) => {
-  const isApproved = status === 'approved'
-  const html = getLayout(
-    `Hospital Verification ${isApproved ? 'Approved' : 'Rejected'}`,
-    `
-    <h2>Hello ${hospitalName},</h2>
-    <p>Your hospital registration on DocEase has been <strong>${status}</strong> by the Super Admin.</p>
-    ${isApproved ? '<p>You can now log in and start managing your doctors and appointments!</p>' : '<p>Unfortunately, your application did not meet our requirements at this time.</p>'}
-    `
-  )
-  return sendEmail({ to: hospitalEmail, subject: `DocEase Registration ${isApproved ? 'Approved' : 'Rejected'}`, html })
-}
+export const sendHospitalSubmittedToSuperAdmin = (adminEmail, hospitalName) =>
+  sendEmail({
+    to: adminEmail,
+    subject: 'Action Required: New Hospital Verification — DocEase',
+    html: getLayout(
+      'New Hospital Registration',
+      `
+      <h2>New Hospital Pending Verification</h2>
+      <p><strong>${escapeHtml(hospitalName)}</strong> has submitted verification documents.</p>
+      `
+    ),
+  })
 
-export const sendDocumentUploadNotification = async (doctorEmail, doctorName, patientName) => {
-  const html = getLayout(
-    'New Medical Documents Uploaded',
-    `
-    <h2>Hello ${doctorName},</h2>
-    <p>Your patient, <strong>${patientName}</strong>, has uploaded new medical documents to their appointment record.</p>
-    <p>Please log in to your dashboard to review the files prior to the consultation.</p>
-    `
-  )
-  return sendEmail({ to: doctorEmail, subject: 'New Patient Documents Uploaded - DocEase', html })
-}
+export const sendHospitalVerificationStatus = (hospitalEmail, hospitalName, status, reason = '') =>
+  sendEmail({
+    to: hospitalEmail,
+    subject: `Hospital Verification ${escapeHtml(status)} — DocEase`,
+    html: getLayout(
+      'Hospital Verification Update',
+      `
+      <h2>Hello ${escapeHtml(hospitalName)},</h2>
+      <p>Your hospital verification status is now: <strong>${escapeHtml(status)}</strong>.</p>
+      ${reason ? `<div class="box"><div class="box-item"><strong>Reason:</strong> ${escapeHtml(reason)}</div></div>` : ''}
+      `
+    ),
+  })
 
-export const sendPrescriptionUploadedToPatient = async (patientEmail, patientName, doctorName) => {
-  const html = getLayout(
-    'New Prescription & Notes Available',
-    `
-    <h2>Hello ${patientName},</h2>
-    <p><strong>${doctorName}</strong> has updated your appointment record with a new prescription and consultation notes.</p>
-    <p>Please log in to your patient portal to review your prescription, download any attached documents, and view your doctor's instructions.</p>
-    `
-  )
-  return sendEmail({ to: patientEmail, subject: 'New Prescription Available - DocEase', html })
-}
+export const sendDocumentUploadNotification = (doctorEmail, doctorName, patientName) =>
+  sendEmail({
+    to: doctorEmail,
+    subject: 'New Medical Record Shared — DocEase',
+    html: getLayout(
+      'New Medical Record Shared',
+      `
+      <h2>Hello ${escapeHtml(cleanDoctorName(doctorName))},</h2>
+      <p><strong>${escapeHtml(patientName)}</strong> has shared a new medical document with you.</p>
+      `
+    ),
+  })
 
-export const sendDoctorLeaveToAdmin = async (adminEmail, adminName, doctorName, leaveDate, reason) => {
-  const html = getLayout(
-    'Doctor Leave Scheduled',
-    `
-    <h2>Hello ${adminName},</h2>
-    <p><strong>${doctorName}</strong> has scheduled an upcoming leave of absence.</p>
-    <div class="box">
-      <div class="box-item"><strong>Date:</strong> ${leaveDate}</div>
-      <div class="box-item"><strong>Reason:</strong> ${reason}</div>
-    </div>
-    <p>Please ensure that no new appointments are booked for this date and any existing appointments are appropriately rescheduled by the doctor.</p>
-    `
-  )
-  return sendEmail({ to: adminEmail, subject: `Leave Notice: ${doctorName} - DocEase`, html })
-}
+export const sendPrescriptionUploadedToPatient = (patientEmail, patientName, doctorName) =>
+  sendEmail({
+    to: patientEmail,
+    subject: 'New Consultation Report Available — DocEase',
+    html: getLayout(
+      'Consultation Report Ready',
+      `
+      <h2>Hello ${escapeHtml(patientName)},</h2>
+      <p><strong>${escapeHtml(cleanDoctorName(doctorName))}</strong> has added a consultation report or prescription to your Health Vault.</p>
+      `
+    ),
+  })
+
+export const sendDoctorLeaveToAdmin = (adminEmail, adminName, doctorName, leaveDate, reason) =>
+  sendEmail({
+    to: adminEmail,
+    subject: `Leave Notice: ${cleanDoctorName(doctorName)} — DocEase`,
+    html: getLayout(
+      'Doctor Leave Scheduled',
+      `
+      <h2>Hello ${escapeHtml(adminName)},</h2>
+      <p><strong>${escapeHtml(cleanDoctorName(doctorName))}</strong> scheduled a leave on <strong>${escapeHtml(leaveDate)}</strong>.</p>
+      <div class="box"><div class="box-item"><strong>Reason:</strong> ${escapeHtml(reason || 'Personal Leave')}</div></div>
+      `
+    ),
+  })

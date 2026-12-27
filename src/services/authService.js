@@ -278,6 +278,16 @@ export const patientSignup = async (email, password, name) => {
       throw handleAuthError(writeErr)
     }
 
+    // Send welcome email via unified backend (non-blocking)
+    try {
+      api.post('/emails/send', {
+        action: 'sendPatientWelcome',
+        payload: { email: firebaseUser.email, name },
+      }).catch((e) => console.warn('[authService] Welcome email skipped:', e.message))
+    } catch (emailErr) {
+      console.warn('[authService] Welcome email skipped:', emailErr.message)
+    }
+
     return {
       uid: firebaseUser.uid,
       email: firebaseUser.email,

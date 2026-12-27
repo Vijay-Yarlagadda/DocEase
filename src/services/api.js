@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { auth } from './firebase'
 
 // API client for frontend -> backend
 const api = axios.create({
@@ -6,44 +7,47 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 5000, // 5 second timeout
+  timeout: 10000,
 })
 
-// Add request interceptor for debugging
+// Automatically attach the current Firebase ID token to every backend request
 api.interceptors.request.use(
-  (config) => {
-    console.log(`Making ${config.method.toUpperCase()} request to: ${config.url}`)
+  async (config) => {
+    try {
+      const currentUser = auth?.currentUser
+      if (currentUser) {
+        const idToken = await currentUser.getIdToken()
+        config.headers = config.headers || {}
+        config.headers.Authorization = `Bearer ${idToken}`
+      } else {
+        const fallbackToken = localStorage.getItem('docease_token')
+        if (fallbackToken && !config.headers?.Authorization) {
+          config.headers = config.headers || {}
+          config.headers.Authorization = `Bearer ${fallbackToken}`
+        }
+      }
+    } catch (err) {
+      console.warn('[API] Could not attach auth token:', err.message)
+    }
     return config
   },
-  (error) => {
-    console.error('Request error:', error)
-    return Promise.reject(error)
-  }
+  (error) => Promise.reject(error)
 )
 
-// Add response interceptor for error handling
 api.interceptors.response.use(
-  (response) => {
-    return response
-  },
+  (response) => response,
   (error) => {
     if (error.code === 'ECONNABORTED') {
-      console.error('Request timeout - is the backend server running?')
       error.message = 'Request timeout. Please make sure the backend server is running on port 5000.'
     } else if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
-      console.error('Network error - cannot connect to backend')
       error.message = 'Cannot connect to server. Please make sure the backend is running on http://localhost:5000'
     } else if (error.response) {
-      // Server responded with error status
       console.error('Server error:', error.response.status, error.response.data)
-    } else {
-      console.error('Error:', error.message)
     }
     return Promise.reject(error)
   }
 )
 
-// attach token helper
 export const setAuthToken = (token) => {
   if (token) api.defaults.headers.common['Authorization'] = `Bearer ${token}`
   else delete api.defaults.headers.common['Authorization']

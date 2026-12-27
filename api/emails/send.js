@@ -27,6 +27,9 @@ export default async function handler(req, res) {
     console.log('Received email request:', action)
 
     switch (action) {
+      case 'sendPatientWelcome':
+        result = await emailService.sendPatientWelcome(payload.email, payload.name)
+        break
       case 'sendDoctorCredentials':
         result = await emailService.sendDoctorCredentials(payload.email, payload.name, payload.password, payload.hospitalName, payload.hospitalEmail)
         break
@@ -43,7 +46,7 @@ export default async function handler(req, res) {
         result = await emailService.sendHospitalSubmittedToSuperAdmin(payload.adminEmail, payload.hospitalName)
         break
       case 'sendHospitalVerificationStatus':
-        result = await emailService.sendHospitalVerificationStatus(payload.hospitalEmail, payload.hospitalName, payload.status)
+        result = await emailService.sendHospitalVerificationStatus(payload.hospitalEmail, payload.hospitalName, payload.status, payload.reason)
         break
       case 'sendDocumentUploadNotification':
         result = await emailService.sendDocumentUploadNotification(payload.doctorEmail, payload.doctorName, payload.patientName)

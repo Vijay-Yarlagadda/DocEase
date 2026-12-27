@@ -23,6 +23,10 @@ const emailService = {
     }
   },
 
+  async sendPatientWelcome(email, name) {
+    return this._sendAction('sendPatientWelcome', { email, name })
+  },
+
   /**
    * Sends login credentials to a newly created doctor
    * @param {string} email 

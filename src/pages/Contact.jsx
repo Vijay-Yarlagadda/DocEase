@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Mail, Phone, MapPin, Send } from 'lucide-react'
+import api from '../services/api'
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -9,8 +10,9 @@ const Contact = () => {
     subject: '',
     message: '',
   })
-
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
   const handleChange = (e) => {
     setFormData({
@@ -19,17 +21,25 @@ const Contact = () => {
     })
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // Will be connected to backend email endpoint in Part 2
-    console.log('Form submitted:', formData)
-    setSubmitted(true)
-    setFormData({
-      name: '',
-      email: '',
-      subject: '',
-      message: '',
-    })
+    setSubmitting(true)
+    setErrorMessage('')
+    setSubmitted(false)
+    try {
+      await api.post('/contact', formData)
+      setSubmitted(true)
+      setFormData({
+        name: '',
+        email: '',
+        subject: '',
+        message: '',
+      })
+    } catch (err) {
+      setErrorMessage(err?.response?.data?.error || err.message || 'Unable to send message right now.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const contactInfo = [
@@ -137,7 +147,12 @@ const Contact = () => {
                 </h2>
                 {submitted && (
                   <div className="mb-6 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/60 px-4 py-3 text-sm text-teal-800 dark:text-teal-200">
-                    Thank you for your message! We have recorded your inquiry and will get back to you soon.
+                    Thank you for your message! Our team will get back to you soon.
+                  </div>
+                )}
+                {errorMessage && (
+                  <div className="mb-6 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
+                    {errorMessage}
                   </div>
                 )}
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -217,12 +232,13 @@ const Contact = () => {
                   </div>
                   <motion.button
                     type="submit"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="btn-primary inline-flex items-center"
+                    disabled={submitting}
+                    whileHover={{ scale: submitting ? 1 : 1.01 }}
+                    whileTap={{ scale: submitting ? 1 : 0.99 }}
+                    className="btn-primary inline-flex items-center disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Send Message
-                    <Send className="ml-2 w-5 h-5" />
+                    {submitting ? 'Sending...' : 'Send Message'}
+                    <Send className="ml-2 w-4 h-4" />
                   </motion.button>
                 </form>
               </div>
