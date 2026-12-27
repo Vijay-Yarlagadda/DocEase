@@ -31,7 +31,7 @@ const SuperAdminSidebar = ({ isOpen, onClose }) => {
       <aside className="hidden xl:flex xl:w-80 shrink-0 flex-col border-r border-slate-800/70 bg-slate-950/95 p-6">
         <div className="mb-10">
           <div className="inline-flex items-center gap-3 px-3 py-2 rounded-2xl bg-slate-900/80 border border-slate-800">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-600 to-pink-500 text-white shadow-lg">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-600 text-white font-semibold">
               SA
             </span>
             <div>
@@ -62,7 +62,7 @@ const SuperAdminSidebar = ({ isOpen, onClose }) => {
 
         <div className="mt-auto pt-6 text-sm text-slate-500 border-t border-slate-800/60">
           <div className="mb-4 flex items-center gap-3 rounded-3xl bg-slate-900/80 p-4 border border-slate-800">
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-600 to-pink-500 text-white text-sm font-semibold">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-600 text-white text-sm font-semibold">
               {displayName.split(' ').map((part) => part[0]).join('').slice(0, 2)}
             </div>
             <div className="min-w-0">

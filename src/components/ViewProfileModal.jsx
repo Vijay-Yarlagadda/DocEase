@@ -41,7 +41,7 @@ const ViewProfileModal = ({ isOpen, onClose, user }) => {
             className="w-full max-w-md bg-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className={`h-1.5 bg-gradient-to-r ${roleStyle.gradient}`} />
+            <div className={`h-1 ${roleStyle.solidBg || 'bg-primary'}`} />
 
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/50">
               <h2 className="text-lg font-semibold text-white">View Profile</h2>
@@ -56,7 +56,7 @@ const ViewProfileModal = ({ isOpen, onClose, user }) => {
 
             <div className="p-6">
               <div className="flex items-center gap-4 mb-6">
-                <span className={`flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br ${roleStyle.gradient} text-base font-bold text-white`}>
+                <span className={`flex items-center justify-center w-14 h-14 rounded-xl ${roleStyle.solidBg || 'bg-primary'} text-base font-bold text-white`}>
                   {initials}
                 </span>
                 <div>

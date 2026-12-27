@@ -1,20 +1,24 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useContext } from 'react'
 import { motion } from 'framer-motion'
 import { Calendar, Clock, CheckCircle, XCircle, AlertCircle, Search } from 'lucide-react'
 import {
-  getAllAppointments,
+  getAppointmentsByHospital,
   getUpcomingAppointments,
   getAppointmentStats,
 } from '../../services/adminService'
+import { AuthContext } from '../../context/AuthContext'
 import { useToast } from '../Toast'
 import { PanelSkeleton } from './SkeletonLoader'
 import { formatDoctorName } from '../../utils/userProfile'
 
 const statusStyle = {
-  pending: 'bg-amber-500/15 text-amber-400 border-amber-500/20',
-  confirmed: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20',
-  completed: 'bg-blue-500/15 text-blue-400 border-blue-500/20',
-  cancelled: 'bg-red-500/15 text-red-400 border-red-500/20',
+  pending: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/20',
+  approved: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/20',
+  confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/20',
+  completed: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/20',
+  rejected: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/20',
+  cancelled: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/20',
+  missed: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-700/40 dark:text-slate-300 dark:border-slate-600',
 }
 
 const StatPill = ({ icon: Icon, label, value, color }) => (
@@ -36,10 +40,20 @@ const AppointmentManagementPanel = ({ compact = false }) => {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [tab, setTab] = useState('all')
+  const { user } = useContext(AuthContext)
+  const hospitalId = user?.uid || user?.hospitalId || null
   const { showError } = useToast()
 
   useEffect(() => {
-    Promise.all([getAllAppointments(), getUpcomingAppointments(), getAppointmentStats()])
+    if (!hospitalId) {
+      setLoading(false)
+      return
+    }
+    Promise.all([
+      getAppointmentsByHospital(hospitalId),
+      getUpcomingAppointments(hospitalId),
+      getAppointmentStats(hospitalId),
+    ])
       .then(([all, up, st]) => {
         setAppointments(all)
         setUpcoming(up)
@@ -47,7 +61,7 @@ const AppointmentManagementPanel = ({ compact = false }) => {
       })
       .catch((err) => showError(err.message || 'Failed to load appointments'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [hospitalId])
 
   const displayed = useMemo(() => {
     const base = tab === 'upcoming' ? upcoming : appointments
@@ -128,7 +142,7 @@ const AppointmentManagementPanel = ({ compact = false }) => {
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-slate-900 dark:text-white truncate">{a.patientName || 'Patient'}</p>
                 <p className="text-sm text-slate-500 truncate">
-                  {a.doctorName ? formatDoctorName(a.doctorName) : '—'} &bull; {a.date} {a.time ? `at ${a.time}` : ''}
+                  {a.doctorName ? formatDoctorName(a.doctorName) : '—'} &bull; {a.appointmentDate || a.date || '—'} {(a.appointmentTime || a.time) ? `at ${a.appointmentTime || a.time}` : ''}
                 </p>
               </div>
               <span className={`inline-flex items-center justify-center self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-semibold capitalize border ${statusStyle[a.status] || statusStyle.pending}`}>

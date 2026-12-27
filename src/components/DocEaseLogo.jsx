@@ -3,13 +3,13 @@ import { Stethoscope } from 'lucide-react'
 
 const DocEaseLogo = ({ collapsed = false, to = '/' }) => {
   return (
-    <Link to={to} className="flex items-center space-x-2 group flex-shrink-0">
-      <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-secondary group-hover:scale-110 transition-transform">
-        <Stethoscope className="w-5 h-5 md:w-6 md:h-6 text-white" />
+    <Link to={to} className="flex items-center space-x-2.5 group flex-shrink-0">
+      <div className="p-2 rounded-lg bg-primary text-white">
+        <Stethoscope className="w-5 h-5" />
       </div>
       {!collapsed && (
-        <span className="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          DocEase
+        <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Doc<span className="text-primary dark:text-teal-400">Ease</span>
         </span>
       )}
     </Link>

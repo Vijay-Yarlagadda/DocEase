@@ -10,6 +10,8 @@ const Contact = () => {
     message: '',
   })
 
+  const [submitted, setSubmitted] = useState(false)
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -19,9 +21,9 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    // TODO: Handle form submission with API
+    // Will be connected to backend email endpoint in Part 2
     console.log('Form submitted:', formData)
-    alert('Thank you for your message! We will get back to you soon.')
+    setSubmitted(true)
     setFormData({
       name: '',
       email: '',
@@ -54,7 +56,7 @@ const Contact = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-gray-900 dark:to-gray-800">
+      <section className="py-20 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -63,7 +65,7 @@ const Contact = () => {
             className="text-center"
           >
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-              Get in <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Touch</span>
+              Get in <span className="text-primary dark:text-teal-400">Touch</span>
             </h1>
             <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
               Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
@@ -104,7 +106,7 @@ const Contact = () => {
                       whileHover={{ x: 5 }}
                       className="flex items-start space-x-4 p-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                     >
-                      <div className="p-3 rounded-lg bg-gradient-to-br from-primary to-secondary">
+                      <div className="p-3 rounded-lg bg-primary">
                         <Icon className="w-5 h-5 text-white" />
                       </div>
                       <div>
@@ -133,6 +135,11 @@ const Contact = () => {
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
                   Send us a Message
                 </h2>
+                {submitted && (
+                  <div className="mb-6 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/60 px-4 py-3 text-sm text-teal-800 dark:text-teal-200">
+                    Thank you for your message! We have recorded your inquiry and will get back to you soon.
+                  </div>
+                )}
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>

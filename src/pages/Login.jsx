@@ -93,7 +93,7 @@ const Login = () => {
       footerLinkText="Sign up here"
     >
       <div className="mb-7">
-        <p className="text-sm font-semibold text-slate-200 mb-1">
+        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">
           {isSuperAdminLogin ? 'Hidden Super Admin login' : 'Select your role'}
         </p>
         <p className="text-xs text-slate-500 mb-4">
@@ -103,7 +103,7 @@ const Login = () => {
           <>
             <AuthRoleSelector roles={roles} selectedRole={selectedRole} onSelect={setSelectedRole} columns={3} />
             {selectedRole === 'doctor' && (
-              <p className="text-xs text-cyan-400/80 mt-3 bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-3 py-2">
+              <p className="text-xs text-sky-800 dark:text-sky-300 mt-3 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-lg px-3 py-2">
                 Doctor accounts are created by your hospital admin. Use the credentials provided to you.
               </p>
             )}
@@ -142,7 +142,11 @@ const Login = () => {
             onClick={async () => {
               setLoading(true)
               try {
-                const setupSecret = import.meta.env.VITE_SUPER_ADMIN_SETUP_SECRET || 'DocEaseSuperAdminForceCreate123!'
+                const setupSecret = import.meta.env.VITE_SUPER_ADMIN_SETUP_SECRET
+                if (!setupSecret) {
+                  showError('VITE_SUPER_ADMIN_SETUP_SECRET is not configured.')
+                  return
+                }
                 await forceCreateSuperAdmin(formData.email, formData.password, setupSecret)
                 showSuccess('Super Admin account provisioned successfully. Now sign in again.')
               } catch (err) {

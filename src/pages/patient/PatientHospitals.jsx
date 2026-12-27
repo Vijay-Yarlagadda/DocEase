@@ -385,7 +385,7 @@ const PatientHospitals = () => {
                 exit={{ opacity: 0, scale: 0.95 }}
                 className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-2xl shadow-slate-200/50 dark:shadow-black/50 rounded-3xl overflow-hidden w-full max-w-md border border-slate-200 dark:border-slate-800 flex flex-col"
               >
-                <div className="flex-shrink-0 flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-teal-500/10 to-transparent dark:from-teal-500/5">
+                <div className="flex-shrink-0 flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
                   <div>
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                       <MapPin className="w-6 h-6 text-teal-500" />

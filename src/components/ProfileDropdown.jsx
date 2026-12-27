@@ -101,7 +101,7 @@ const ProfileDropdown = ({ variant = 'navbar' }) => {
       <div className="relative" ref={dropdownRef}>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`flex items-center justify-center rounded-full bg-gradient-to-br ${roleStyle.gradient} text-xs font-bold text-white ring-2 ${roleStyle.ring} hover:scale-105 transition-transform duration-200 ${
+          className={`flex items-center justify-center rounded-full ${roleStyle.solidBg || 'bg-primary'} text-xs font-bold text-white ring-2 ${roleStyle.ring} transition-opacity hover:opacity-90 ${
             variant === 'navbar' ? 'w-9 h-9' : 'w-10 h-10'
           }`}
           aria-label="Open profile menu"

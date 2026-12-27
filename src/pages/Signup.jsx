@@ -134,7 +134,7 @@ const Signup = () => {
       footerLinkText="Sign in here"
     >
       <div className="mb-7">
-        <p className="text-sm font-semibold text-slate-200 mb-1">Select your role</p>
+        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">Select your role</p>
         <p className="text-xs text-slate-500 mb-4">Only admin and patient signup is available here.</p>
         <AuthRoleSelector
           roles={roles}

@@ -40,7 +40,7 @@ const AppointmentChart = ({ data = [], loading = false }) => {
               initial={{ height: 0 }}
               animate={{ height: `${Math.max((item.count / max) * 100, 8)}%` }}
               transition={{ duration: 0.6, delay: 0.2 + i * 0.06, ease: 'easeOut' }}
-              className="w-full rounded-t-lg bg-gradient-to-t from-primary to-secondary min-h-[8px] hover:from-blue-500 hover:to-cyan-400 transition-colors cursor-default"
+              className="w-full rounded-t-md bg-primary dark:bg-teal-500 min-h-[8px] hover:bg-primary-dark dark:hover:bg-teal-400 transition-colors cursor-default"
               title={`${item.label}: ${item.count}`}
             />
             <span className="text-[10px] sm:text-xs text-slate-500">{item.label}</span>

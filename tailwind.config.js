@@ -11,18 +11,14 @@ export default {
         sans: ['Inter', 'sans-serif'],
       },
       colors: {
-        primary: '#4F46E5', // Indigo-600
-        'primary-dark': '#3730A3', // Indigo-800
+        primary: '#0F766E', // Teal-700
+        'primary-dark': '#115E59', // Teal-800
         secondary: '#0D9488', // Teal-600
         'secondary-dark': '#0F766E', // Teal-700
-        accent: '#8B5CF6', // Violet-500
-        'accent-dark': '#7C3AED', // Violet-600
-        'background-light': '#FFFFFF',
-        'background-dark': '#0B0F19', // Deeper, richer dark background
-      },
-      backgroundImage: {
-        'gradient-hero': 'linear-gradient(to right, #4f46e5, #8b5cf6, #0d9488)',
-        'gradient-button': 'linear-gradient(to right, #4f46e5, #8b5cf6, #0d9488, #06b6d4)',
+        accent: '#0F766E', // Teal-700
+        'accent-dark': '#115E59', // Teal-800
+        'background-light': '#F8FAFC', // Slate-50
+        'background-dark': '#0F172A', // Slate-900
       },
       keyframes: {
         shimmer: {
@@ -30,11 +26,10 @@ export default {
         },
       },
       boxShadow: {
-        'glass': '0 8px 32px 0 rgba(79, 70, 229, 0.15)',
-        'glass-dark': '0 8px 32px 0 rgba(0, 0, 0, 0.5)',
+        'glass': '0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
+        'glass-dark': '0 1px 3px 0 rgba(0, 0, 0, 0.4)',
       },
     },
   },
   plugins: [],
 }
-

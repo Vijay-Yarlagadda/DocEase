@@ -295,7 +295,7 @@ const DoctorAppointmentDetails = () => {
                       </div>
                       <div>
                         <p className="font-medium text-slate-900 dark:text-white">{doc.fileName}</p>
-                        <p className="text-xs text-slate-500 mt-0.5">Uploaded {new Date(doc.uploadedAt?.toDate()).toLocaleDateString()}</p>
+                        <p className="text-xs text-slate-500 mt-0.5">Uploaded {doc.uploadedAt ? new Date(doc.uploadedAt?.toDate ? doc.uploadedAt.toDate() : doc.uploadedAt).toLocaleDateString() : 'Just now'}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -331,7 +331,7 @@ const DoctorAppointmentDetails = () => {
                       </div>
                       <div>
                         <p className="font-medium text-slate-900 dark:text-white">{doc.fileName}</p>
-                        <p className="text-xs text-slate-500 mt-0.5">Uploaded {new Date(doc.uploadedAt?.toDate()).toLocaleDateString()}</p>
+                        <p className="text-xs text-slate-500 mt-0.5">Uploaded {doc.uploadedAt ? new Date(doc.uploadedAt?.toDate ? doc.uploadedAt.toDate() : doc.uploadedAt).toLocaleDateString() : 'Just now'}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">

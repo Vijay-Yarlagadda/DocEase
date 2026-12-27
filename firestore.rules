@@ -1,57 +1,68 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+
     // Helper Functions for Role-Based Auth
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     function getUserRole() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
-    
+
     function isAdmin() {
-      return request.auth != null && getUserRole() == 'admin';
+      return isSignedIn() && getUserRole() == 'admin';
     }
-    
+
     function isSuperAdmin() {
-      return request.auth != null && getUserRole() == 'superadmin';
+      return isSignedIn() && getUserRole() == 'superadmin';
     }
 
     // Users Collection
-    // - Users manage their own profile.
-    // - Admins/Superadmins can read and update all profiles.
+    // - Self-signup can only create 'patient' or 'admin' roles (never 'superadmin').
+    // - Users cannot escalate their own role on update.
     match /users/{userId} {
-      allow create: if request.auth != null && request.auth.uid == userId;
-      allow read: if request.auth != null;
-      allow update, delete: if request.auth != null && (
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role in ['patient', 'admin'];
+      allow read: if isSignedIn() && (
         request.auth.uid == userId || isAdmin() || isSuperAdmin()
+      );
+      allow update: if isSignedIn() && (
+        (request.auth.uid == userId && request.resource.data.role == resource.data.role) ||
+        isAdmin() ||
+        isSuperAdmin()
+      );
+      allow delete: if isSignedIn() && (
+        request.auth.uid == userId || isSuperAdmin()
       );
     }
 
     // Doctors Collection
-    // - Requirement 1: Patients (and anyone authenticated) must be able to read doctors.
-    // - Write restricted to Admins.
-    // - Exception: Doctors can update their own document (e.g. to change mustChangePassword flag or update profile).
+    // - Authenticated users can read verified provider listings.
+    // - Write restricted to Admins/Superadmins; Doctors can update their own profile/password flag.
     match /doctors/{docId} {
-      allow read: if request.auth != null;
+      allow read: if isSignedIn();
       allow create, delete: if isAdmin() || isSuperAdmin();
-      allow update: if (request.auth != null && request.auth.uid == docId) || isAdmin() || isSuperAdmin();
+      allow update: if (isSignedIn() && request.auth.uid == docId) || isAdmin() || isSuperAdmin();
     }
 
     // Hospitals Collection
-    // - Requirement 1: Patients must be able to read hospitals.
-    // - Requirement 4: Super Admin can review hospitals.
+    // - Authenticated users can read hospitals; Admins/Superadmins manage them.
     match /hospitals/{hId} {
-      allow read: if request.auth != null;
+      allow read: if isSignedIn();
       allow create, update, delete: if isAdmin() || isSuperAdmin();
     }
 
     // Appointments Collection
-    // - Requirement: Only the patient associated with the appointment can create it.
-    // - Admins need to see all appointments.
-    // - Doctors/Patients see their own.
+    // - Only the patient can create their own appointment.
+    // - Full private appointment queries are migrated to backend REST API in Part 2;
+    //   keep read for authenticated users temporarily so patient slot availability works.
     match /appointments/{appId} {
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.patientId;
-      allow read: if request.auth != null;
-      allow update, delete: if request.auth != null && (
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.patientId;
+      allow read: if isSignedIn();
+      allow update, delete: if isSignedIn() && (
         request.auth.uid == resource.data.patientId ||
         request.auth.uid == resource.data.doctorId ||
         isAdmin() || isSuperAdmin()
@@ -59,44 +70,52 @@ service cloud.firestore {
     }
 
     // Documents (Patient Medical Records)
-    // - Requirement 2: Admins must NOT be able to read.
-    // - Requirement 3: Doctors only access documents linked to them.
-    // - Requirement 4: Super Admin cannot access records.
+    // - STRICT PRIVACY: Admins and Super Admins MUST NOT read, update, or delete private records.
+    // - Only the owning patient, explicitly linked/shared doctor can read.
+    // - Only the owning patient can update or delete (fixed delete rule to check resource.data).
     match /documents/{docId} {
-      allow create: if request.auth != null && (
+      allow create: if isSignedIn() && (
         request.auth.uid == request.resource.data.patientUid ||
         request.auth.uid == request.resource.data.doctorId
       );
-      allow read: if request.auth != null && (
+      allow read: if isSignedIn() && (
         request.auth.uid == resource.data.patientUid ||
         request.auth.uid == resource.data.doctorId ||
         (resource.data.sharedWith != null && request.auth.uid in resource.data.sharedWith)
       );
-      allow update, delete: if request.auth != null && request.auth.uid == request.resource.data.patientUid;
+      allow update: if isSignedIn() && request.auth.uid == resource.data.patientUid;
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.patientUid;
     }
 
-    // Reports (Doctor generated medical reports)
-    // - Same privacy as documents: only Patient and assigned Doctor. No Admins/Superadmins.
+    // Reports (Doctor generated consultation reports & prescriptions)
+    // - STRICT PRIVACY: Only owning patient and assigned doctor. No Admins or Super Admins.
     match /reports/{reportId} {
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.doctorId;
-      allow read: if request.auth != null && (
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.doctorId;
+      allow read: if isSignedIn() && (
         request.auth.uid == resource.data.patientId ||
         request.auth.uid == resource.data.doctorId
       );
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.doctorId;
+      allow update, delete: if isSignedIn() && request.auth.uid == resource.data.doctorId;
+    }
+
+    // Document Audit Logs (Part 3 — immutable append-only logs)
+    // - Created via backend Admin SDK; patients can read logs for their own documents.
+    match /auditLogs/{logId} {
+      allow read: if isSignedIn() && resource.data.patientUid == request.auth.uid;
+      allow write: if false;
     }
 
     // Notifications
     match /notifications/{notifId} {
-      allow create: if request.auth != null;
-      allow read, update, delete: if request.auth != null && request.auth.uid == resource.data.recipientId;
+      allow create: if isSignedIn();
+      allow read, update, delete: if isSignedIn() && request.auth.uid == resource.data.recipientId;
     }
-    
+
     // Leaves (Doctor leave requests)
     match /leaves/{leaveId} {
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.doctorId;
-      allow read: if request.auth != null;
-      allow update, delete: if request.auth != null && (
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.doctorId;
+      allow read: if isSignedIn();
+      allow update, delete: if isSignedIn() && (
         request.auth.uid == resource.data.doctorId || isAdmin()
       );
     }

@@ -3,7 +3,7 @@ import api, { setAuthToken } from '../services/api'
 import { useNavigate } from 'react-router-dom'
 // Optional Firebase client — initialize in src/services/firebase.js using VITE_FIREBASE_* env vars
 import { auth, db } from '../services/firebase'
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth'
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth'
 import { doc, setDoc, serverTimestamp, getDoc, collection, query, where, getDocs } from 'firebase/firestore'
 import { fetchFullUserProfile } from '../services/authService'
 
@@ -243,7 +243,12 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      if (auth) await signOut(auth)
+    } catch (err) {
+      console.warn('Firebase signOut error:', err)
+    }
     localStorage.removeItem('docease_token')
     localStorage.removeItem('docease_user')
     setAuthToken(null)

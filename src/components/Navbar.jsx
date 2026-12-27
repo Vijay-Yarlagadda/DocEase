@@ -92,12 +92,12 @@ const Navbar = ({ darkMode, toggleDarkMode, user }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo - Left */}
-          <Link to="/" className="flex items-center space-x-2 group flex-shrink-0">
-            <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-secondary group-hover:scale-110 transition-transform">
-              <Stethoscope className="w-5 h-5 md:w-6 md:h-6 text-white" />
+          <Link to="/" className="flex items-center space-x-2.5 group flex-shrink-0">
+            <div className="p-2 rounded-lg bg-primary">
+              <Stethoscope className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              DocEase
+            <span className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Doc<span className="text-primary dark:text-teal-400">Ease</span>
             </span>
           </Link>
 
@@ -118,7 +118,7 @@ const Navbar = ({ darkMode, toggleDarkMode, user }) => {
                   {location.pathname === link.path && (
                     <motion.div
                       layoutId="underline"
-                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-secondary"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary dark:bg-teal-400"
                     />
                   )}
                 </Link>
@@ -168,7 +168,7 @@ const Navbar = ({ darkMode, toggleDarkMode, user }) => {
             ) : (
               <Link
                 to="/login"
-                className="hidden md:inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-primary to-secondary rounded-lg hover:from-primary-dark hover:to-secondary-dark transition-all duration-300 shadow-lg hover:shadow-xl"
+                className="hidden md:inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary-dark transition-colors shadow-sm"
               >
                 Login
               </Link>
@@ -252,7 +252,7 @@ const Navbar = ({ darkMode, toggleDarkMode, user }) => {
                   <Link
                     to="/login"
                     onClick={() => setIsOpen(false)}
-                    className="px-4 py-3 rounded-xl text-base font-bold text-white bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-center shadow-lg shadow-teal-500/25 transition-all"
+                    className="px-4 py-3 rounded-lg text-base font-semibold text-white bg-primary hover:bg-primary-dark text-center transition-colors"
                   >
                     Login / Sign up
                   </Link>

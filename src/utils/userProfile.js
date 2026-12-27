@@ -1,7 +1,7 @@
 export const getDisplayName = (user) => {
   if (!user) return 'User'
   if (user.role === 'superadmin') return 'DocEase'
-  
+
   let name = ''
   if (user.name?.trim()) name = user.name.trim()
   else if (user.fullName?.trim()) name = user.fullName.trim()
@@ -9,13 +9,13 @@ export const getDisplayName = (user) => {
     const email = user.email || user.mail
     if (email) name = email.split('@')[0]
   }
-  
+
   if (!name) name = 'User'
-  
+
   if (user.role === 'doctor') {
     return formatDoctorName(name)
   }
-  
+
   return name
 }
 
@@ -41,28 +41,32 @@ export const getInitials = (user) => {
 
 export const roleStyles = {
   admin: {
-    label: 'Administrator',
-    badge: 'bg-blue-500/15 text-blue-400 border-blue-500/25',
-    gradient: 'from-blue-600 to-blue-400',
-    ring: 'ring-blue-500/30',
+    label: 'Hospital Admin',
+    badge: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
+    solidBg: 'bg-slate-800',
+    gradient: 'bg-slate-800',
+    ring: 'ring-slate-300 dark:ring-slate-600',
   },
   doctor: {
     label: 'Doctor',
-    badge: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/25',
-    gradient: 'from-cyan-600 to-cyan-400',
-    ring: 'ring-cyan-500/30',
+    badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800',
+    solidBg: 'bg-sky-700',
+    gradient: 'bg-sky-700',
+    ring: 'ring-sky-300 dark:ring-sky-700',
   },
   superadmin: {
     label: 'Super Admin',
-    badge: 'bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/25',
-    gradient: 'from-fuchsia-700 to-pink-500',
-    ring: 'ring-fuchsia-500/30',
+    badge: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+    solidBg: 'bg-slate-900',
+    gradient: 'bg-slate-900',
+    ring: 'ring-amber-400/50',
   },
   patient: {
     label: 'Patient',
-    badge: 'bg-teal-500/15 text-teal-400 border-teal-500/25',
-    gradient: 'from-teal-600 to-teal-400',
-    ring: 'ring-teal-500/30',
+    badge: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800',
+    solidBg: 'bg-teal-700',
+    gradient: 'bg-teal-700',
+    ring: 'ring-teal-300 dark:ring-teal-700',
   },
 }
 

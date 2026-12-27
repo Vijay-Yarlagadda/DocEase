@@ -20,7 +20,7 @@ const MiniBarRow = ({ label, value, percent }) => (
       <span className="font-semibold text-slate-900 dark:text-white">{value}</span>
     </div>
     <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-      <div className="h-full rounded-full bg-gradient-to-r from-accent to-secondary" style={{ width: `${percent}%` }} />
+      <div className="h-full rounded-full bg-primary dark:bg-teal-500" style={{ width: `${percent}%` }} />
     </div>
   </div>
 )

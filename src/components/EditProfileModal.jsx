@@ -42,7 +42,7 @@ const EditProfileModal = ({ isOpen, onClose, user, onSave, saving = false }) => 
             className="w-full max-w-md bg-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className={`h-1.5 bg-gradient-to-r ${roleStyle.gradient}`} />
+            <div className={`h-1 ${roleStyle.solidBg || 'bg-primary'}`} />
 
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/50">
               <div>

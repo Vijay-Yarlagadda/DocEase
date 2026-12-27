@@ -38,7 +38,7 @@ const About = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-gray-900 dark:to-gray-800">
+      <section className="py-20 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -47,7 +47,7 @@ const About = () => {
             className="text-center"
           >
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-              About <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">DocEase</span>
+              About <span className="text-primary dark:text-teal-400">DocEase</span>
             </h1>
             <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
               DocEase is a comprehensive healthcare platform designed to bridge the gap between medical professionals and patients, 
@@ -117,7 +117,7 @@ const About = () => {
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   className="card text-center"
                 >
-                  <div className="inline-flex p-4 rounded-xl bg-gradient-to-br from-primary to-secondary mb-4">
+                  <div className="inline-flex p-3.5 rounded-lg bg-primary mb-4">
                     <Icon className="w-8 h-8 text-white" />
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">

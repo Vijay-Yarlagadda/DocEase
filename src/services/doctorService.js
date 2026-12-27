@@ -19,7 +19,7 @@ export const getDoctorUpcomingAppointments = async (doctorId, doctorEmail) => {
   const today = new Date().toISOString().split('T')[0]
   const all = await getDoctorAppointments(doctorId, doctorEmail)
   return all.filter((a) => {
-    const date = typeof a.date === 'string' ? a.date : ''
+    const date = typeof (a.appointmentDate || a.date) === 'string' ? (a.appointmentDate || a.date) : ''
     return date >= today && !['cancelled', 'completed'].includes(a.status)
   })
 }

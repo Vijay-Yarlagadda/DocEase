@@ -38,7 +38,7 @@ const DoctorCreatedSuccessModal = ({ isOpen, onClose, doctor }) => {
             className="w-full max-w-md bg-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-2xl shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="h-1.5 bg-gradient-to-r from-cyan-600 to-cyan-400" />
+            <div className="h-1 bg-sky-700" />
 
             <div className="p-6">
               <div className="flex items-start justify-between mb-5">

@@ -315,7 +315,7 @@ const HospitalProfilePanel = () => {
             <p className="text-sm font-semibold text-slate-900 dark:text-white">{label}</p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{hint}</p>
           </div>
-          <label htmlFor={field} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-sky-600 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition duration-300 hover:from-sky-700 hover:to-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-300/50">
+          <label htmlFor={field} className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary/30">
             <Upload className="w-4 h-4" />
             {form[field] ? 'Replace file' : 'Upload file'}
           </label>
@@ -459,7 +459,7 @@ const HospitalProfilePanel = () => {
             <button
               type="submit"
               disabled={saving || deleting}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow-sm transition ${isNewHospital ? 'bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600' : 'bg-gradient-to-r from-fuchsia-600 to-pink-500 hover:from-fuchsia-700 hover:to-pink-600'}`}
+              className="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary-dark px-4 py-2 text-sm font-semibold text-white transition-colors"
             >
               <Save className="w-4 h-4" />
               {saving ? (isNewHospital ? 'Creating...' : 'Saving...') : isNewHospital ? 'Create Hospital' : 'Update Hospital'}

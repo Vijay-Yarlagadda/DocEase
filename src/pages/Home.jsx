@@ -8,7 +8,7 @@ import { useContext } from 'react'
 
 const Home = () => {
   const { user } = useContext(AuthContext)
-  
+
   if (user) {
     if (user.role === 'superadmin') return <Navigate to="/super-admin/dashboard" replace />
     if (user.role) return <Navigate to={`/${user.role}/dashboard`} replace />
@@ -16,71 +16,71 @@ const Home = () => {
 
   const roles = [
     {
-      icon: Shield,
-      title: 'Admin Portal',
-      description: 'Manage hospitals, add doctors, and oversee the entire system with comprehensive administrative tools.',
+      icon: Users,
+      title: 'Patient Health Vault',
+      description: 'Upload medical records, get automated document classification and plain-language summaries, and share only with doctors you approve.',
       features: [
-        'Hospital management',
-        'Doctor registration',
-        'System analytics',
-        'User management'
+        'Appointment booking & tracking',
+        'AI-indexed medical records',
+        'Per-doctor consent & revoke',
+        'Chronological health timeline'
       ],
-      gradient: 'from-blue-900 to-blue-600',
+      iconBg: 'bg-teal-700',
     },
     {
       icon: UserCheck,
-      title: 'Doctor Portal',
-      description: 'Manage appointments, view patient records, and upload prescriptions efficiently.',
+      title: 'Doctor Studio',
+      description: 'Review authorized patient records, read AI-extracted summaries before visits, and issue structured digital consultation reports.',
       features: [
-        'Appointment management',
-        'Patient records',
-        'Prescription uploads',
-        'Schedule optimization'
+        'Appointment approval workflow',
+        'Authorized record review',
+        'Digital prescriptions & reports',
+        'Schedule & leave management'
       ],
-      gradient: 'from-cyan-600 to-cyan-400',
+      iconBg: 'bg-sky-700',
     },
     {
-      icon: Users,
-      title: 'Patient Portal',
-      description: 'Book appointments, upload medical files, and access your health information easily.',
+      icon: Shield,
+      title: 'Care Provider Registry',
+      description: 'Hospitals submit verification credentials, onboard their physicians, and coordinate scheduling without accessing private patient files.',
       features: [
-        'Appointment booking',
-        'Medical file uploads',
-        'Prescription access',
-        'Health records'
+        'Verified hospital onboarding',
+        'Doctor account provisioning',
+        'Appointment overview',
+        'Strict privacy separation'
       ],
-      gradient: 'from-teal-600 to-teal-400',
+      iconBg: 'bg-slate-800',
     },
   ]
 
   return (
-    <div className="">
+    <div>
       <HeroSection />
 
       {/* Features Section */}
-      <section className="py-20 bg-white dark:bg-gray-800">
+      <section className="py-20 bg-white dark:bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            transition={{ duration: 0.45 }}
+            className="text-center mb-14"
           >
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-              Three Powerful Portals
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-3">
+              Built Around Privacy &amp; Clarity
             </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              Choose the portal that fits your role and start streamlining your healthcare workflow today.
+            <p className="text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+              Dedicated workspaces for patients, doctors, and verified care providers — each seeing only what they are authorized to access.
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {roles.map((role, index) => (
               <RoleCard
                 key={role.title}
                 {...role}
-                delay={index * 0.1}
+                delay={index * 0.08}
               />
             ))}
           </div>
@@ -88,31 +88,31 @@ const Home = () => {
       </section>
 
       {/* CTA Section */}
-  <section className="py-20 bg-gradient-to-br from-primary via-secondary to-accent">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="py-20 bg-slate-900 dark:bg-slate-950 border-t border-slate-800">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.45 }}
           >
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6">
-              Ready to Get Started?
+            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+              Ready to take control of your medical records?
             </h2>
-            <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-              Join thousands of healthcare professionals and patients who trust DocEase for their medical needs.
+            <p className="text-base sm:text-lg text-slate-300 mb-8 max-w-2xl mx-auto">
+              Create your DocEase account to book verified doctors and organize your health vault in one secure place.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 to="/signup"
-                className="inline-flex items-center px-8 py-4 rounded-lg font-semibold text-primary bg-white dark:bg-accent dark:text-white border-2 border-white dark:border-accent hover:bg-gray-100 dark:hover:bg-accent/80 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                className="inline-flex items-center px-7 py-3 rounded-lg font-semibold text-white bg-primary hover:bg-primary-dark transition-colors"
               >
                 Create Account
-                <ArrowRight className="ml-2 w-5 h-5" />
+                <ArrowRight className="ml-2 w-4 h-4" />
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center px-8 py-4 rounded-lg font-semibold text-white border-2 border-white hover:bg-white/10 transition-all duration-300"
+                className="inline-flex items-center px-7 py-3 rounded-lg font-semibold text-slate-200 border border-slate-600 hover:bg-slate-800 transition-colors"
               >
                 Contact Us
               </Link>
@@ -125,4 +125,3 @@ const Home = () => {
 }
 
 export default Home
-

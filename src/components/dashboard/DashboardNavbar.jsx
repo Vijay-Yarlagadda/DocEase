@@ -23,10 +23,10 @@ import ProfileDropdown from '../ProfileDropdown'
 import NotificationDropdown from './NotificationDropdown'
 
 const rolePortal = {
-  admin: { label: 'Admin', gradient: 'from-blue-900 to-blue-600' },
-  doctor: { label: 'Doctor', gradient: 'from-cyan-600 to-cyan-400' },
-  patient: { label: 'Patient', gradient: 'from-teal-600 to-teal-400' },
-  superadmin: { label: 'Super Admin', gradient: 'from-fuchsia-700 to-pink-500' },
+  admin: { label: 'Hospital', badgeClass: 'bg-slate-800 text-white dark:bg-slate-700' },
+  doctor: { label: 'Doctor', badgeClass: 'bg-sky-700 text-white' },
+  patient: { label: 'Patient', badgeClass: 'bg-teal-700 text-white' },
+  superadmin: { label: 'Super Admin', badgeClass: 'bg-slate-900 text-amber-300 border border-amber-500/40' },
 }
 
 const DashboardNavbar = ({ darkMode, toggleDarkMode }) => {
@@ -48,6 +48,7 @@ const DashboardNavbar = ({ darkMode, toggleDarkMode }) => {
     { icon: Users, label: 'Patients', to: '/doctor/patients' },
     { icon: Calendar, label: 'Appointments', to: '/doctor/appointments' },
     { icon: Calendar, label: 'Schedule', to: '/doctor/schedule' },
+    { icon: ClipboardList, label: 'Records', to: '/doctor/records' },
   ]
 
   const patientMenuItems = [
@@ -90,7 +91,7 @@ const DashboardNavbar = ({ darkMode, toggleDarkMode }) => {
       <div className="flex items-center gap-6 lg:gap-10">
         <DocEaseLogo to={`/${user?.role || 'admin'}/dashboard`} />
 
-        <span className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold text-white bg-gradient-to-r ${portal.gradient}`}>
+        <span className={`hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${portal.badgeClass}`}>
           {portal.label}
         </span>
 
@@ -102,8 +103,8 @@ const DashboardNavbar = ({ darkMode, toggleDarkMode }) => {
               className={({ isActive }) =>
                 `relative px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                   isActive
-                    ? 'text-accent'
-                    : 'text-slate-700 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                    ? 'text-primary dark:text-teal-400'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`
               }
             >
@@ -113,7 +114,7 @@ const DashboardNavbar = ({ darkMode, toggleDarkMode }) => {
                   {isActive && (
                     <motion.div
                       layoutId="dashboard-nav-indicator"
-                      className="absolute bottom-0 left-3 right-3 h-0.5 bg-gradient-to-r from-primary to-secondary rounded-full"
+                      className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary dark:bg-teal-400 rounded-full"
                     />
                   )}
                 </>
@@ -126,7 +127,7 @@ const DashboardNavbar = ({ darkMode, toggleDarkMode }) => {
       <div className="flex items-center gap-2 md:gap-3">
         <button
           onClick={toggleDarkMode}
-          className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
+          className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           aria-label="Toggle dark mode"
         >
           {darkMode ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4" />}
@@ -136,7 +137,7 @@ const DashboardNavbar = ({ darkMode, toggleDarkMode }) => {
           <NotificationDropdown />
         </div>
 
-        <div className="hidden lg:block w-px h-6 bg-slate-700/60" />
+        <div className="hidden lg:block w-px h-6 bg-slate-200 dark:bg-slate-700" />
 
         <ProfileDropdown variant="navbar" />
 

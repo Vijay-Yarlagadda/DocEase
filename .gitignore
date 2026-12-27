@@ -23,10 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment
+# Environment & secrets
 .env
 backend/.env
 backend/serviceAccountKey.json
+users.json
 *.env.local
 /.env.local
 /.env.*

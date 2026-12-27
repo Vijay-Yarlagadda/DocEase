@@ -1,12 +1,66 @@
-# 🏥 DocEase - Secure Healthcare Document Management Platform
+# DocEase — Patient-Owned Intelligent Health Vault & Clinical Exchange
 
 [![React](https://img.shields.io/badge/React-18.2-blue?logo=react)](https://react.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Latest-orange?logo=firebase)](https://firebase.google.com)
-[![Node.js](https://img.shields.io/badge/Node.js-18-green?logo=node.js)](https://nodejs.org)
+[![Node.js](https://img.shields.io/badge/Node.js-22-green?logo=node.js)](https://nodejs.org)
 [![Vite](https://img.shields.io/badge/Vite-5.0-purple?logo=vite)](https://vitejs.dev)
+[![Python AI](https://img.shields.io/badge/AI-MobileNetV2%20%7C%20EasyOCR%20%7C%20FLAN--T5-teal)](#ai-document-intelligence-pipeline)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-A comprehensive, secure healthcare management platform that streamlines document management, appointment scheduling, and provider-patient interactions. DocEase enables hospitals, doctors, and patients to collaborate efficiently with enterprise-grade security powered by Firebase and cloud storage.
+> **Not another "Hospital Management System."** DocEase is a **Patient-Owned Intelligent Health Vault & Consent-Based Clinical Exchange** powered by a 3-stage AI document pipeline (**MobileNetV2 + EasyOCR + FLAN-T5**).
+
+Instead of centering the platform around hospital billing or admin CRUD, DocEase puts **the patient** at the center of their lifelong medical records — giving them zero-trust, revocable sharing controls, automated document organization, OCR extraction, and plain-language report summaries.
+
+---
+
+## Why DocEase Is Different (How to Present It)
+
+| Traditional Term | DocEase Reframing |
+|---|---|
+| Hospital Management System | **Patient-Owned Health Vault & Clinical Exchange** |
+| Admin / Hospital Controls | **Verification Authority & Care Provider Registry** (no access to private patient files) |
+| File Upload Folder | **AI-Indexed Medical Record Vault** (auto-classified, OCR-searchable, summarized) |
+| View Patient Files | **Consent-Based Document Firewall** (per-document grant, optional expiry, instant revoke, full audit log) |
+| Doctor Notes Form | **Structured Clinical Encounter & Digital Prescription Studio** |
+
+---
+
+## AI Document Intelligence Pipeline (Planned — Part 4 & 5)
+
+DocEase uses **three focused, pretrained AI models** chained in a single asynchronous pipeline (always keeping the original uploaded document intact and displaying a non-diagnostic disclaimer):
+
+1. **MobileNetV2 (Document Classifier)** — Identifies the document type (`Prescription`, `Lab Report`, `X-Ray`, `Medical Scan`, `Other`) with a confidence score and manual override option. *Does not diagnose diseases or interpret X-ray abnormalities.*
+2. **EasyOCR (Text Extractor)** — Extracts readable text from images and PDF page renders, plus regex-based extraction of key fields (dates, test names, numeric values, units). *Always editable/verifiable by the user.*
+3. **FLAN-T5 (Report Summarizer)** — Turns cleaned OCR text into a concise, plain-language summary preserving values, units, and dates without inventing medical conclusions. *For informational purposes only, not medical advice.*
+
+---
+
+## Extra Final-Year Differentiators (Added to Scope)
+
+Beyond the core requirements, the following high-impact features are added to make DocEase stand out during evaluation:
+
+- **Time-Limited Consent Sharing** — Share individual documents with expiry options (`24 hours`, `7 days`, `Until Revoked`) enforced on the backend, not just hidden in the UI.
+- **Immutable Access Audit Trail** — Log every `SHARED`, `VIEWED`, `DOWNLOADED`, `REVOKED`, and `AI_PROCESSED` event so patients can see exactly who accessed each record and when.
+- **Human-in-the-Loop AI Review** — Display MobileNetV2 confidence percentage, let users correct misclassified documents, and show a **side-by-side view** (Original Document | Extracted Text | Simplified Summary).
+- **Pre-Visit AI Consultation Brief (Doctor View)** — For each accepted appointment, aggregate summaries *only* from documents explicitly shared for that patient/visit into one scannable pre-consultation brief.
+- **Structured Digital Prescription & Printable PDF** — Replace plain-text prescription notes with structured medicine rows (name, dosage, frequency, duration, notes) exportable/printable as a clean clinic sheet.
+- **Model Evaluation Report & Metrics** — Include a reproducible Jupyter/Colab notebook (`ai-service/evaluation/`) with Accuracy, Precision, Recall, F1, and Confusion Matrix for MobileNetV2 transfer learning.
+- **Key Lab Value Extractor** — Parse structured entries (e.g., `Hemoglobin: 13.5 g/dL`, `Blood Glucose: 95 mg/dL`, dates) from EasyOCR output for quick scanning.
+- **Clean, Human-Crafted Flat UI** — Solid healthcare Teal + Slate design system with zero decorative gradients or glowing blobs.
+
+> **Status Note**: Features marked under *Development Roadmap* below are being built part-by-part. Already implemented core features (auth, 4 portals, hospital verification, doctor accounts, appointments, Cloudinary upload, basic text reports) remain intact while each phase is upgraded.
+
+---
+
+## Development Roadmap (Part by Part)
+
+- [ ] **Part 1 — Stabilization, Security & Flat UI Redesign**: Remove gradients/glows for a clean flat Teal + Slate theme, fix existing `date` vs `appointmentDate` & hospital-scoping bugs, fix `/doctor/records` and `/admin/hospital-profile` links, fix Firestore delete rule, add Firebase `signOut`, remove hardcoded secrets, and untrack `users.json`.
+- [ ] **Part 2 — Unified Node.js + Express Backend & Resend Email API**: Create `backend/` Express REST API with Firebase Admin token verification, role checks, centralized Resend email notifications (for all lifecycle events), and working `npm run dev` / `npm run start`.
+- [ ] **Part 3 — Consent-Based Sharing Firewall & Immutable Audit Logs**: Backend-enforced per-document sharing (`sharedWith`, expiry timestamps), instant revocation, signed/proxied document access checks, strict privacy blocking Hospital & Super Admin from private patient files, and full audit log timeline UI.
+- [ ] **Part 4 — Python AI Microservice (FastAPI / Flask)**: Set up `ai-service/` with MobileNetV2 classification, EasyOCR text + lab-value extraction, FLAN-T5 plain-language summarization, PDF-to-image conversion, and evaluation notebook.
+- [ ] **Part 5 — End-to-End AI Processing Integration**: Trigger AI pipeline after upload, store status (`queued` / `processing` / `completed` / `failed`), build side-by-side Document Intelligence view with manual category override and medical disclaimers, and handle low-confidence/failure states gracefully.
+- [ ] **Part 6 — Structured Consultations, Prescriptions & Medical Timeline**: Upgrade doctor reports to structured digital prescriptions (printable PDF), add Pre-Visit AI Consultation Brief, and build the unified chronological Medical History Timeline for patients and authorized doctors.
+- [ ] **Part 7 — Verification, Testing & Final-Year Documentation**: End-to-end role testing across all 4 portals, security rule checks, `.env.example` cleanup, architecture diagram, and deployment guide (Vercel + Backend + AI Service).
 
 ---
 

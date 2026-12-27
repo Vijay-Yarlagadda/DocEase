@@ -26,7 +26,7 @@ import DoctorAppointments from './pages/doctor/DoctorAppointments'
 import DoctorAppointmentDetails from './pages/doctor/DoctorAppointmentDetails'
 import DoctorSchedule from './pages/doctor/DoctorSchedule'
 import DoctorPatients from './pages/doctor/DoctorPatients'
-import DashboardPlaceholder from './components/dashboard/DashboardPlaceholder'
+import DoctorRecords from './pages/doctor/DoctorRecords'
 import SuperAdminDashboard from './pages/super-admin/SuperAdminDashboard'
 import SuperAdminVerification from './pages/super-admin/SuperAdminVerification'
 import SuperAdminHospitals from './pages/super-admin/SuperAdminHospitals'
@@ -106,6 +106,7 @@ function App() {
           <Route path="appointments/:appointmentId" element={<DoctorAppointmentDetails />} />
           <Route path="schedule" element={<DoctorSchedule />} />
           <Route path="patients" element={<DoctorPatients />} />
+          <Route path="records" element={<DoctorRecords />} />
         </Route>
 
         <Route path="/patient" element={<ProtectedRoute roles={['patient']}><DashboardLayout darkMode={darkMode} toggleDarkMode={toggleDarkMode} /></ProtectedRoute>}>

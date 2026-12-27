@@ -24,9 +24,9 @@ const APPOINTMENTS_COLLECTION = 'appointments'
 const toDateString = (date = new Date()) => date.toISOString().split('T')[0]
 
 const parseAppointmentDate = (appt) => {
-  const raw = appt.date
+  const raw = appt?.appointmentDate || appt?.date
   if (!raw) return null
-  if (typeof raw === 'string') return raw
+  if (typeof raw === 'string') return raw.split('T')[0]
   if (raw instanceof Timestamp) return raw.toDate().toISOString().split('T')[0]
   if (raw?.toDate) return raw.toDate().toISOString().split('T')[0]
   return null
@@ -188,7 +188,7 @@ export const rejectHospital = async (hospitalId) => {
         type: 'hospital',
         title: 'Hospital Profile Rejected',
         message: 'Your hospital profile verification was rejected. Please update your documents and reapply.',
-        link: '/admin/hospital-profile'
+        link: '/admin/hospitals'
       })
     }
   } catch (err) {
@@ -480,34 +480,36 @@ export const getAllAppointments = async () => {
   })
 }
 
-export const getUpcomingAppointments = async () => {
+export const getUpcomingAppointments = async (hospitalId = null) => {
   const today = toDateString()
-  const all = await getAllAppointments()
-  return all.filter((a) => {
-    const d = parseAppointmentDate(a)
-    return d && d >= today && a.status !== 'cancelled' && a.status !== 'completed'
-  })
+  const all = hospitalId ? await getAppointmentsByHospital(hospitalId) : await getAllAppointments()
+  return all
+    .filter((a) => {
+      const d = parseAppointmentDate(a)
+      return d && d >= today && !['cancelled', 'completed', 'rejected'].includes(a.status)
+    })
+    .sort((a, b) => (parseAppointmentDate(a) || '').localeCompare(parseAppointmentDate(b) || ''))
 }
 
-export const getAppointmentStats = async () => {
-  const all = await getAllAppointments()
+export const getAppointmentStats = async (hospitalId = null) => {
+  const all = hospitalId ? await getAppointmentsByHospital(hospitalId) : await getAllAppointments()
   const today = toDateString()
   return {
     total: all.length,
     today: all.filter((a) => parseAppointmentDate(a) === today).length,
     upcoming: all.filter((a) => {
       const d = parseAppointmentDate(a)
-      return d && d >= today && !['cancelled', 'completed'].includes(a.status)
+      return d && d >= today && !['cancelled', 'completed', 'rejected'].includes(a.status)
     }).length,
     pending: all.filter((a) => a.status === 'pending').length,
-    confirmed: all.filter((a) => a.status === 'confirmed').length,
+    confirmed: all.filter((a) => a.status === 'confirmed' || a.status === 'approved').length,
     completed: all.filter((a) => a.status === 'completed').length,
     cancelled: all.filter((a) => a.status === 'cancelled').length,
   }
 }
 
-export const getWeeklyAppointmentData = async () => {
-  const all = await getAllAppointments()
+export const getWeeklyAppointmentData = async (hospitalId = null) => {
+  const all = hospitalId ? await getAppointmentsByHospital(hospitalId) : await getAllAppointments()
   const days = []
   for (let i = 6; i >= 0; i--) {
     const d = new Date()
@@ -522,8 +524,11 @@ export const getWeeklyAppointmentData = async () => {
   return days
 }
 
-export const getAdminNotifications = async () => {
-  const [doctors, appointments] = await Promise.all([getAllDoctors(), getAllAppointments()])
+export const getAdminNotifications = async (hospitalId = null) => {
+  const [doctors, appointments] = await Promise.all([
+    hospitalId ? getDoctorsByHospital(hospitalId) : getAllDoctors(),
+    hospitalId ? getAppointmentsByHospital(hospitalId) : getAllAppointments(),
+  ])
 
   const notifications = []
 
@@ -550,7 +555,7 @@ export const getAdminNotifications = async () => {
         type: 'appointment',
         title: 'New Appointment Request',
         message: `${a.patientName || 'Patient'} requested appointment with ${a.doctorName || 'Doctor'}`,
-        time: a.date || 'Pending',
+        time: parseAppointmentDate(a) || 'Pending',
       })
     })
 

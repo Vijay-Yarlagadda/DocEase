@@ -30,7 +30,7 @@ const DoctorChangePassword = () => {
     return (
       <div className="auth-page min-h-screen flex items-center justify-center px-4">
         <div className="auth-card rounded-2xl p-8 text-center max-w-md">
-          <p className="text-slate-300 mb-4">Session expired. Please log in again.</p>
+          <p className="text-slate-700 dark:text-slate-300 mb-4">Session expired. Please log in again.</p>
           <button onClick={() => navigate('/login')} className="auth-btn">Go to Login</button>
         </div>
       </div>
@@ -76,33 +76,30 @@ const DoctorChangePassword = () => {
 
   return (
     <div className="auth-page min-h-screen flex items-center justify-center px-4 py-24">
-      <div className="auth-page-glow auth-page-glow--left" aria-hidden="true" />
-      <div className="auth-page-glow auth-page-glow--right" aria-hidden="true" />
-
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.4 }}
         className="relative z-10 w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-600 to-cyan-400 mb-4 shadow-lg shadow-cyan-500/20">
-            <Shield className="w-7 h-7 text-white" />
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-sky-700 mb-4">
+            <Shield className="w-6 h-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-white mb-2">Set Your New Password</h1>
-          {doctorName && <p className="text-slate-400 text-sm">Welcome, <span className="text-cyan-400">{formatDoctorName(doctorName)}</span></p>}
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Set Your New Password</h1>
+          {doctorName && <p className="text-slate-600 dark:text-slate-400 text-sm">Welcome, <span className="text-sky-700 dark:text-sky-400 font-medium">{formatDoctorName(doctorName)}</span></p>}
           <p className="text-slate-500 text-xs mt-2">For security, you must change your temporary password before continuing.</p>
         </div>
 
         <div className="auth-card rounded-2xl p-6 sm:p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Email</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Email</label>
               <input value={initialEmail} readOnly className="dashboard-input opacity-60 cursor-not-allowed" />
             </div>
 
             <div>
-              <label htmlFor="currentPassword" className="block text-sm font-medium text-slate-300 mb-2">Current Password</label>
+              <label htmlFor="currentPassword" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Current Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
@@ -121,7 +118,7 @@ const DoctorChangePassword = () => {
             </div>
 
             <div>
-              <label htmlFor="newPassword" className="block text-sm font-medium text-slate-300 mb-2">New Password</label>
+              <label htmlFor="newPassword" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">New Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
@@ -141,7 +138,7 @@ const DoctorChangePassword = () => {
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-300 mb-2">Confirm Password</label>
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Confirm Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input

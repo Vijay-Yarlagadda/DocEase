@@ -70,7 +70,7 @@ const DoctorDashboard = () => {
           : stats.map((stat, i) => <AnimatedStatCard key={stat.label} {...stat} delay={i * 0.08} loading={loading} />)}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         {sections.map((s, i) => {
           const Icon = s.icon
           return (
@@ -129,7 +129,7 @@ const DoctorDashboard = () => {
           </div>
           <div className="space-y-4">
             <div className="flex items-center gap-3 p-3 rounded-xl bg-white/95 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700/30">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-400 flex items-center justify-center text-white font-bold">
+              <div className="w-12 h-12 rounded-lg bg-sky-700 flex items-center justify-center text-white font-bold">
                 {getDisplayName(user).slice(0, 2).toUpperCase()}
               </div>
               <div>

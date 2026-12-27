@@ -74,12 +74,17 @@ exports.createDoctor = functions.https.onCall(async (data, context) => {
   }
 })
 
-const SUPER_ADMIN_EMAIL = 'docease06@gmail.com'
-const DEFAULT_SUPER_ADMIN_SETUP_SECRET = 'DocEaseSuperAdminForceCreate123!'
+const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || 'docease06@gmail.com'
 
 exports.deleteDoctorAccount = functions.https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'The function must be called while authenticated.')
+  }
+  const callerDoc = await db.collection('users').doc(context.auth.uid).get()
+  const callerRole = callerDoc.exists ? callerDoc.data().role : null
+  const isAuthorized = context.auth.token?.admin === true || callerRole === 'admin' || callerRole === 'superadmin'
+  if (!isAuthorized) {
+    throw new functions.https.HttpsError('permission-denied', 'Only admins can delete doctor accounts.')
   }
   const { uid } = data || {}
   if (!uid) {
@@ -106,10 +111,10 @@ exports.provisionSuperAdmin = functions.https.onCall(async (data, context) => {
   }
 
   const secret = setupSecret || ''
-  const configuredSecret = functions.config().superadmin?.secret || process.env.SUPER_ADMIN_SETUP_SECRET || DEFAULT_SUPER_ADMIN_SETUP_SECRET
+  const configuredSecret = functions.config().superadmin?.secret || process.env.SUPER_ADMIN_SETUP_SECRET
 
-  if (secret !== configuredSecret) {
-    throw new functions.https.HttpsError('permission-denied', 'Invalid setup secret')
+  if (!configuredSecret || secret !== configuredSecret) {
+    throw new functions.https.HttpsError('permission-denied', 'Invalid or unconfigured setup secret')
   }
 
   if (password.length < 8) {

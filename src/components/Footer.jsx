@@ -37,7 +37,7 @@ const Footer = () => {
             transition={{ duration: 0.5 }}
           >
             <Link to="/" className="flex items-center space-x-2 mb-4">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-secondary">
+              <div className="p-2 rounded-lg bg-primary">
                 <Stethoscope className="w-5 h-5 text-white" />
               </div>
               <span className="text-xl font-bold text-white">DocEase</span>
