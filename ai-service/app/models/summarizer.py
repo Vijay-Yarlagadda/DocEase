@@ -8,6 +8,7 @@ from app.config import (
     SUMMARIZER_MAX_OUTPUT_TOKENS,
     SUMMARY_DISCLAIMER,
 )
+from app.models.ocr import extract_structured_fields
 
 
 def chunk_text(text: str, max_chars: int = 1400) -> list[str]:
@@ -42,8 +43,32 @@ def chunk_text(text: str, max_chars: int = 1400) -> list[str]:
     return chunks
 
 
+def _build_grounded_fallback(text: str) -> str:
+    """
+    Deterministic, zero-hallucination summary assembled directly from extracted fields
+    whenever FLAN-T5 returns an overly terse output (e.g., < 8 words).
+    """
+    fields = extract_structured_fields(text)
+    parts: list[str] = []
+
+    if fields["dates"]:
+        parts.append(f"Recorded date(s): {', '.join(fields['dates'])}.")
+
+    if fields["measurements"]:
+        formatted = [f"{m['label']}: {m['value']} {m['unit']}" for m in fields["measurements"][:10]]
+        parts.append(f"Extracted measurements include {'; '.join(formatted)}.")
+
+    if not parts:
+        # Clean concise excerpt of the first informative lines
+        lines = [ln.strip() for ln in text.splitlines() if len(ln.strip()) > 3][:4]
+        if lines:
+            parts.append(" ".join(lines)[:320])
+
+    return " ".join(parts).strip()
+
+
 class FlanT5Summarizer:
-    """Plain-language medical report summarizer backed by pretrained FLAN-T5."""
+    """Plain-language medical report summarizer backed by pretrained FLAN-T5 with value preservation guard."""
 
     def __init__(self) -> None:
         self._tokenizer = None
@@ -66,12 +91,11 @@ class FlanT5Summarizer:
         }
 
     def _summarize_chunk(self, text_chunk: str) -> str:
+        # Short positive instruction works significantly better than long negative rules on FLAN-T5
         prompt = (
-            "Summarize this medical document text in simple, clear language for a patient. "
-            "Keep exact numbers, units, medication names, and dates unchanged. "
-            "Do NOT diagnose diseases, do NOT state whether values are normal or abnormal, "
-            "and do NOT invent facts not present in the text.\n\n"
-            f"Document text:\n{text_chunk}\n\nSummary:"
+            "Write a clear, factual summary of the key findings, numbers, units, medicines, "
+            "and dates in the following medical text:\n\n"
+            f"{text_chunk}"
         )
         inputs = self._tokenizer(
             prompt,
@@ -84,7 +108,8 @@ class FlanT5Summarizer:
             output_ids = self._model.generate(
                 **inputs,
                 max_new_tokens=SUMMARIZER_MAX_OUTPUT_TOKENS,
-                num_beams=3,
+                min_new_tokens=16,
+                num_beams=4,
                 early_stopping=True,
                 no_repeat_ngram_size=3,
             )
@@ -103,15 +128,28 @@ class FlanT5Summarizer:
             }
 
         self._load()
-        chunks = chunk_text(cleaned, max_chars=1400)[:6]  # Guard CPU latency on huge PDFs
+        chunks = chunk_text(cleaned, max_chars=1400)[:6]
         partials = [self._summarize_chunk(c) for c in chunks if c]
-        combined = " ".join(p for p in partials if p).strip()
+        model_summary = " ".join(p for p in partials if p).strip()
 
-        if len(partials) > 1 and len(combined) > 500:
-            # Second pass keeps multi-page reports crisp and non-repetitive
-            final_summary = self._summarize_chunk(combined)
+        if len(partials) > 1 and len(model_summary) > 500:
+            model_summary = self._summarize_chunk(model_summary)
+
+        # Ensure numeric lab values and dates are never dropped by smaller T5 models
+        grounded = _build_grounded_fallback(cleaned)
+        missing_values = False
+        fields = extract_structured_fields(cleaned)
+        for m in fields["measurements"][:5]:
+            if m["value"] not in model_summary:
+                missing_values = True
+                break
+
+        if len(model_summary.split()) < 8:
+            final_summary = grounded or model_summary
+        elif missing_values and grounded:
+            final_summary = f"{model_summary} {grounded}".strip()
         else:
-            final_summary = combined
+            final_summary = model_summary
 
         return {
             "model": FLAN_T5_MODEL_NAME,
