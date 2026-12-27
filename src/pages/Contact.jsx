@@ -46,20 +46,14 @@ const Contact = () => {
     {
       icon: Mail,
       label: 'Email',
-      value: 'support@docease.com',
-      href: 'mailto:support@docease.com',
-    },
-    {
-      icon: Phone,
-      label: 'Phone',
-      value: '+1 (555) 123-4567',
-      href: 'tel:+15551234567',
+      value: 'docease06@gmail.com',
+      href: 'mailto:docease06@gmail.com',
     },
     {
       icon: MapPin,
-      label: 'Address',
-      value: '123 Healthcare St, Medical City',
-      href: '#',
+      label: 'Location',
+      value: 'India',
+      href: null,
     },
   ]
 
@@ -105,10 +99,11 @@ const Contact = () => {
               <div className="space-y-6">
                 {contactInfo.map((info, index) => {
                   const Icon = info.icon
+                  const Wrapper = info.href ? motion.a : motion.div
                   return (
-                    <motion.a
+                    <Wrapper
                       key={info.label}
-                      href={info.href}
+                      href={info.href || undefined}
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
@@ -127,7 +122,7 @@ const Contact = () => {
                           {info.value}
                         </p>
                       </div>
-                    </motion.a>
+                    </Wrapper>
                   )
                 })}
               </div>

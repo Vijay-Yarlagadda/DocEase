@@ -6,6 +6,8 @@ import DashboardLayout from './layouts/DashboardLayout'
 import Home from './pages/Home'
 import About from './pages/About'
 import Contact from './pages/Contact'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import TermsOfService from './pages/TermsOfService'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import AdminDashboard from './pages/dashboards/AdminDashboard'
@@ -89,6 +91,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signin" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
