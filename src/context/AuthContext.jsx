@@ -3,7 +3,7 @@ import api, { setAuthToken } from '../services/api'
 import { useNavigate } from 'react-router-dom'
 // Optional Firebase client — initialize in src/services/firebase.js using VITE_FIREBASE_* env vars
 import { auth, db } from '../services/firebase'
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth'
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth'
 import { doc, setDoc, serverTimestamp, getDoc, collection, query, where, getDocs } from 'firebase/firestore'
 import { fetchFullUserProfile } from '../services/authService'
 
@@ -19,6 +19,7 @@ export const AuthProvider = ({ children }) => {
   const navigate = useNavigate()
 
   const refreshUserProfile = async (partialUser) => {
+    if (!auth?.currentUser) return null
     const base = partialUser || user
     if (!base) return null
     const fresh = await fetchFullUserProfile(base)
@@ -29,36 +30,57 @@ export const AuthProvider = ({ children }) => {
     return fresh
   }
 
-  // Restore session and load Firestore profile on mount
+  // Wait for Firebase Auth to restore session BEFORE rendering protected routes
+  // so Firestore queries never fire with request.auth == null.
   useEffect(() => {
-    const initSession = async () => {
-      const t = localStorage.getItem('docease_token')
-      const storedUser = localStorage.getItem('docease_user')
-
-      if (t) {
-        setAuthToken(t)
-        setToken(t)
-      }
-
-      if (storedUser) {
-        try {
-          const parsed = JSON.parse(storedUser)
-          setUser(parsed)
-          const fresh = await fetchFullUserProfile(parsed)
-          if (fresh) {
-            setUser(fresh)
-            localStorage.setItem('docease_user', JSON.stringify(fresh))
-          }
-        } catch (err) {
-          console.warn('Failed to restore user session:', err)
-        }
-      }
-
+    if (!auth) {
       setLoading(false)
-
+      return undefined
     }
 
-    initSession()
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!firebaseUser) {
+        // Clear any stale localStorage session if Firebase Auth is signed out
+        localStorage.removeItem('docease_token')
+        localStorage.removeItem('docease_user')
+        setAuthToken(null)
+        setToken(null)
+        setUser(null)
+        setLoading(false)
+        return
+      }
+
+      try {
+        const idToken = await firebaseUser.getIdToken()
+        localStorage.setItem('docease_token', idToken)
+        setAuthToken(idToken)
+        setToken(idToken)
+
+        let baseUser = { uid: firebaseUser.uid, email: firebaseUser.email }
+        const storedUser = localStorage.getItem('docease_user')
+        if (storedUser) {
+          try {
+            const parsed = JSON.parse(storedUser)
+            if (parsed?.uid === firebaseUser.uid) {
+              baseUser = { ...parsed, uid: firebaseUser.uid, email: firebaseUser.email || parsed.email }
+            }
+          } catch (parseErr) {
+            console.warn('Ignoring invalid stored user:', parseErr)
+          }
+        }
+
+        const fresh = await fetchFullUserProfile(baseUser)
+        const finalUser = fresh || baseUser
+        setUser(finalUser)
+        localStorage.setItem('docease_user', JSON.stringify(finalUser))
+      } catch (err) {
+        console.warn('Failed to restore authenticated session:', err)
+      } finally {
+        setLoading(false)
+      }
+    })
+
+    return () => unsubscribe()
   }, [])
 
   const login = async (email, password) => {

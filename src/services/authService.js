@@ -441,22 +441,9 @@ export const fetchFullUserProfile = async (partialUser = {}) => {
 
     const uid = partialUser.uid || auth.currentUser?.uid || ''
     const email = partialUser.email || partialUser.mail || auth.currentUser?.email || ''
-    const role = partialUser.role || 'patient'
+    const role = partialUser.role || ''
 
-    if (role === 'doctor') {
-      if (uid) {
-        const doctorData = await fetchDoctorData(uid)
-        if (doctorData) {
-          return normalizeFirestoreUserDoc({ ...doctorData, role: 'doctor' }, uid, email)
-        }
-      }
-      if (email) {
-        const doctorDoc = await findDoctorDocByEmail(email)
-        if (doctorDoc) {
-          return normalizeFirestoreUserDoc({ ...doctorDoc.data(), role: 'doctor' }, doctorDoc.id, email)
-        }
-      }
-    } else {
+    if (role !== 'doctor') {
       if (uid) {
         const userData = await fetchUserData(uid)
         if (userData) {
@@ -468,6 +455,20 @@ export const fetchFullUserProfile = async (partialUser = {}) => {
         if (userDoc) {
           return normalizeFirestoreUserDoc(userDoc.data(), userDoc.id, email)
         }
+      }
+    }
+
+    // Check doctors collection when role is 'doctor' or not yet known (e.g. during onAuthStateChanged)
+    if (uid) {
+      const doctorData = await fetchDoctorData(uid)
+      if (doctorData) {
+        return normalizeFirestoreUserDoc({ ...doctorData, role: 'doctor' }, uid, email)
+      }
+    }
+    if (email) {
+      const doctorDoc = await findDoctorDocByEmail(email)
+      if (doctorDoc) {
+        return normalizeFirestoreUserDoc({ ...doctorDoc.data(), role: 'doctor' }, doctorDoc.id, email)
       }
     }
 

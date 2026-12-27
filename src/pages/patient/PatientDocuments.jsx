@@ -67,6 +67,10 @@ const PatientDocuments = () => {
   }
 
   const fetchDocuments = async () => {
+    if (!user?.uid) {
+      setLoading(false)
+      return
+    }
     setLoading(true)
     try {
       const docs = await getPatientDocuments(user?.uid)

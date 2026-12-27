@@ -35,6 +35,7 @@ const PatientAppointments = () => {
   const [activeTab, setActiveTab] = useState(initialTab)
 
   useEffect(() => {
+    if (!user?.uid) return
     const fetchAppointments = async () => {
       try {
         const data = await getPatientAppointments(user.uid)
@@ -42,13 +43,14 @@ const PatientAppointments = () => {
         data.sort((a, b) => new Date(b.appointmentDate) - new Date(a.appointmentDate))
         setAppointments(data)
       } catch (err) {
-        showError('Failed to load appointments')
+        console.error('PatientAppointments load error:', err)
+        showError(err?.message || 'Failed to load appointments')
       } finally {
         setLoading(false)
       }
     }
     fetchAppointments()
-  }, [user.uid])
+  }, [user?.uid])
 
   const filteredAppointments = appointments.filter(appt => {
     if (activeTab === 'upcoming') return ['pending', 'approved'].includes(appt.status)
