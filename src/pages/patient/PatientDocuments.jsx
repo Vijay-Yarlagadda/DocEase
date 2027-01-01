@@ -25,7 +25,12 @@ import { collection, query, where, onSnapshot, getDocs } from 'firebase/firestor
 import { db } from '../../services/firebase'
 import { AuthContext } from '../../context/AuthContext'
 import { createPatientDocument } from '../../services/documentService'
-import { uploadFileToCloudinary } from '../../services/cloudinaryService'
+import {
+  uploadFileToCloudinary,
+  validateCloudinaryFile,
+  PATIENT_DOCUMENT_TYPES,
+  MAX_PATIENT_FILE_SIZE,
+} from '../../services/cloudinaryService'
 import {
   accessDocument,
   getPatientAuditLogs,
@@ -186,8 +191,14 @@ const PatientDocuments = () => {
 
     const validFiles = []
     for (const file of files) {
-      if (file.size > 20 * 1024 * 1024) {
-        showError(`${file.name} is too large (max 20 MB).`)
+      const check = validateCloudinaryFile({
+        file,
+        allowedTypes: PATIENT_DOCUMENT_TYPES,
+        maxSize: MAX_PATIENT_FILE_SIZE,
+        label: file.name,
+      })
+      if (!check.valid) {
+        showError(check.error)
         continue
       }
       validFiles.push(file)

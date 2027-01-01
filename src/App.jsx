@@ -139,6 +139,7 @@ function App() {
           <Route path="analytics" element={<SuperAdminAnalytics />} />
           <Route path="settings" element={<SuperAdminSettings />} />
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {showFooter && <Footer />}
       <AiChatbotWidget />

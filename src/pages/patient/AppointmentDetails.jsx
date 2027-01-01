@@ -135,8 +135,10 @@ const AppointmentDetails = () => {
     event.preventDefault()
     event.stopPropagation()
     setDragActive(false)
-    if (!event.dataTransfer.files?.length) return
-    await handleFileSelected(event.dataTransfer.files[0])
+    const files = Array.from(event.dataTransfer.files || [])
+    for (const file of files) {
+      await handleFileSelected(file)
+    }
   }
 
   const handleDelete = async (documentId) => {
