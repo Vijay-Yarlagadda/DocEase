@@ -102,6 +102,8 @@ export function openPrintablePrescription({ appointment, report }) {
         </table>
       </div>
 
+      ${report?.dietAdvice ? `<div class="section"><h2>Diet &amp; Tablet Intake Advice</h2><p>${escapeHtml(report.dietAdvice)}</p></div>` : ''}
+
       ${report?.recommendations ? `<div class="section"><h2>Follow-Up Recommendations</h2><p>${escapeHtml(report.recommendations)}</p></div>` : ''}
 
       <div class="footer">
@@ -207,6 +209,17 @@ const ReportDisplay = ({ appointment, report, showSuccessBanner = false }) => {
           </div>
         )}
       </div>
+
+      {report.dietAdvice && (
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Diet &amp; Tablet Intake Advice
+          </h3>
+          <div className="p-3.5 bg-teal-50 dark:bg-teal-950/40 rounded-lg text-slate-700 dark:text-slate-200 text-sm border border-teal-200 dark:border-teal-800">
+            {report.dietAdvice}
+          </div>
+        </div>
+      )}
 
       {report.recommendations && (
         <div>

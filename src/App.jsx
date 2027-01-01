@@ -2,6 +2,7 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { useState, useEffect, useContext } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import AiChatbotWidget from './components/AiChatbotWidget'
 import DashboardLayout from './layouts/DashboardLayout'
 import Home from './pages/Home'
 import About from './pages/About'
@@ -22,6 +23,7 @@ import PatientDashboard from './pages/dashboards/PatientDashboard'
 import DoctorChangePassword from './pages/DoctorChangePassword'
 import PatientDocuments from './pages/patient/PatientDocuments'
 import PatientTimeline from './pages/patient/PatientTimeline'
+import PatientProgress from './pages/patient/PatientProgress'
 import PatientHospitals from './pages/patient/PatientHospitals'
 import PatientAppointments from './pages/patient/PatientAppointments'
 import AppointmentDetails from './pages/patient/AppointmentDetails'
@@ -126,6 +128,7 @@ function App() {
           <Route path="appointments/:appointmentId" element={<AppointmentDetails />} />
           <Route path="documents" element={<PatientDocuments />} />
           <Route path="timeline" element={<PatientTimeline />} />
+          <Route path="progress" element={<PatientProgress />} />
         </Route>
 
         <Route path="/super-admin" element={<ProtectedRoute roles={['superadmin']}><DashboardLayout darkMode={darkMode} toggleDarkMode={toggleDarkMode} /></ProtectedRoute>}>
@@ -138,6 +141,7 @@ function App() {
         </Route>
       </Routes>
       {showFooter && <Footer />}
+      <AiChatbotWidget />
     </div>
   )
 }

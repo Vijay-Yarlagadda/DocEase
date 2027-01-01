@@ -116,6 +116,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Health Logs (Patient 30-day self-tracking: meals, sleep, water, tablets, symptoms)
+    // - STRICT PRIVACY: Only the owning patient can read/write. No Admins or Super Admins.
+    match /healthLogs/{logId} {
+      allow create, update: if isSignedIn() && request.resource.data.patientUid == request.auth.uid;
+      allow read, delete: if isSignedIn() && resource.data.patientUid == request.auth.uid;
+    }
+
     // Notifications
     match /notifications/{notifId} {
       allow create: if isSignedIn();

@@ -50,6 +50,7 @@ const DoctorAppointmentDetails = () => {
   const [reportForm, setReportForm] = useState({
     symptoms: '',
     diagnosis: '',
+    dietAdvice: '',
     recommendations: '',
     followUpDate: '',
   })
@@ -204,6 +205,7 @@ const DoctorAppointmentDetails = () => {
         diagnosis: reportForm.diagnosis.trim(),
         medications: cleanMeds,
         prescription: prescriptionSummary,
+        dietAdvice: reportForm.dietAdvice.trim(),
         recommendations: reportForm.recommendations.trim(),
         followUpDate: reportForm.followUpDate || '',
       }
@@ -598,6 +600,19 @@ const DoctorAppointmentDetails = () => {
                     </div>
                   ))}
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Diet &amp; Tablet Intake Advice (Optional)
+                </label>
+                <textarea
+                  rows="2"
+                  value={reportForm.dietAdvice}
+                  onChange={(e) => setReportForm({ ...reportForm, dietAdvice: e.target.value })}
+                  className="dashboard-input text-sm resize-none"
+                  placeholder="e.g., Warm fluids, avoid spicy/oily foods for 5 days, take tablets strictly after meals."
+                />
               </div>
 
               <div>

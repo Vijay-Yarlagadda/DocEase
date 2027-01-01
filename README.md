@@ -52,6 +52,68 @@ Beyond the core requirements, the following high-impact features are added to ma
 
 ---
 
+## What Operations DocEase Does (Complete Feature List)
+
+### Public Website Operations
+- Landing page introducing DocEase as a **Patient-Owned Intelligent Health Vault & Clinical Exchange**
+- About, Contact (wired to `/api/contact` via Resend), Privacy Policy (`/privacy`), and Terms of Service (`/terms`)
+- Role-aware Login & Signup with Light/Dark theme toggle and flat Teal + Slate responsive design
+- **Site-wide Floating AI Assistant (Template UI)** ready to be connected to live assistant workflows
+
+### Patient Health Vault Operations
+- Register, log in, update profile, and manage session securely via Firebase Auth
+- Search **verified hospitals** by city, name, or pincode and browse affiliated doctors
+- View live available doctor time slots & leave dates and **book/cancel appointments**
+- Upload medical records (PDF, JPG, PNG) to **Cloudinary** with non-blocking **AI analysis** on upload
+- View **side-by-side Document Intelligence**: unmodified original file, **CLIP + EasyOCR** category & confidence with manual override, explainable evidence pills, **FLAN-T5** plain-language summary with non-diagnostic disclaimer, structured lab values/dates table, and editable **Verified OCR Text**
+- **Consent-Based Document Firewall**: grant time-limited access (`24h`, `7d`, `30d`, `Until revoked`) to authorized doctors and **revoke immediately** anytime
+- **Immutable Access Audit Logs**: inspect every `SHARED`, `VIEWED`, `DOWNLOADED`, `REVOKED`, `DELETED`, `AI_PROCESSED`, and `CATEGORY_UPDATED` event (per-document modal + vault-wide **Access Activity** tab)
+- **Complete Prescription List on Dashboard**: automatic view of every prescribed medicine across all doctor consultations
+- **Daily Tablet Intake Schedule**: automatic `Morning / Afternoon / Night` pill schedule parsed from prescribed frequencies (e.g., `1-0-1`, `Twice daily`)
+- **Diet & Recovery Suggestions**: displays doctor-issued diet/tablet intake advice alongside general wellness reminders
+- **30-Day Health & Recovery Progress Tracker (`/patient/progress`)**: daily check-ins (mood, symptom severity `0–5`, water, sleep, day-to-day meals, prescribed tablet checklist, optional weight/BP/sugar, notes), 30-day calendar heatmap, KPI averages, and **Export 30-Day Progress Report PDF**
+- **Structured Digital Prescriptions**: view and **Print / Save PDF** clinic-ready consultation reports
+- **Chronological Medical History Timeline (`/patient/timeline`)**: filterable timeline combining Appointments, Uploaded Documents, AI Summaries, and Reports & Rx
+
+### Doctor Studio Operations
+- Log in with hospital-provisioned credentials and **forced password change on first login**
+- Configure **slot duration, working days, daily start/end times, break windows, and advance leave requests**
+- Approve, reject, complete, or mark missed appointments
+- Access **strictly authorized** patient medical records (`/doctor/records`) with backend expiry/revocation checks and logged Preview/Download
+- Review **Pre-Visit AI Consultation Brief** aggregating authorized patient document summaries and lab values
+- Issue **Digital Consultation Reports & Structured Prescriptions** (symptoms, diagnosis, multi-row medicine table, optional diet/tablet intake advice, follow-up date, recommendations) with **Print / Save PDF**
+- Maintain **My Patients** directory with consultation count and latest visit date
+- Upload prescription files directly to appointments
+
+### Care Provider (Hospital Admin) Portal Operations
+- Register hospital account and submit official profile + verification documents (Registration Certificate & Hospital License)
+- Track verification status (`Pending`, `Verified`, `Rejected`)
+- Create, edit, deactivate, delete, and reset passwords for **Doctor accounts** (using secondary Firebase Auth so admin stays logged in)
+- View hospital-scoped **appointments, patient directory, weekly charts, monthly trends, and analytics**
+- Update admin profile, hospital details, and account password
+- **Strict privacy block:** Hospital Admins cannot access private patient documents, `healthLogs`, reports, or AI endpoints (`403`)
+
+### Super Admin Operations
+- Protected hidden login and dedicated verification control dashboard
+- Review submitted hospital profiles and verification documents
+- **Approve or reject** hospital registrations with status notifications/emails
+- View platform-wide hospital metrics and analytics
+- **Strict privacy block:** Super Admins cannot access private patient medical documents, `healthLogs`, reports, or AI endpoints (`403`)
+
+### AI & Backend Security Operations
+- **3-Stage Pretrained AI Pipeline (`ai-service/`, zero training required):**
+  1. **OpenAI CLIP (`openai/clip-vit-base-patch32`) + EasyOCR text fusion** — document type classification (`prescription`, `lab_report`, `xray`, `medical_scan`, `other`) with explainable evidence
+  2. **EasyOCR + PyMuPDF + regex parser** — text extraction and numeric lab value/date detection
+  3. **FLAN-T5 (`flan-t5-base` on Colab GPU / `flan-t5-small` on CPU)** — grounded plain-language summarization with deterministic value-preservation guard and disclaimer
+- **Express Backend (`backend/`, hosted on Render):** Firebase ID token verification (`requireAuth`), role checks (`requireRole`), `forbidMedicalAdminAccess`, consent firewall, immutable audit logging, Contact API, and **Resend API** transactional emails
+- **Hardened Cloud Firestore Rules (`firestore.rules`):** deployed live to `docease-0406dike` protecting `users`, `doctors`, `hospitals`, `appointments`, `documents`, `documentPermissions`, `auditLogs`, `reports`, and `healthLogs`
+
+### Planned / Future Research Module
+- **Doctor-Facing Chest X-Ray AI Second-Opinion Screening** *(suggested by project guide)* — planned as a separate, clearly labelled clinical decision-support module (e.g., pretrained **TorchXRayVision / DenseNet-121** with Grad-CAM heatmap + probability scores), strictly restricted to **Doctor Studio** with mandatory physician verification (never shown as an automated patient diagnosis).
+- **Live AI Chatbot Logic** — currently built as a clean site-wide UI template (`AiChatbotWidget.jsx`); ready to connect once exact assistant behaviors are finalized.
+
+---
+
 ## Development Roadmap (Part by Part)
 
 - [x] **Part 1 — Stabilization, Security & Flat UI Redesign**: Removed gradients/glows for a clean flat Teal + Slate theme, fixed existing `date` vs `appointmentDate` & hospital-scoping bugs, fixed `/doctor/records` and `/admin/hospital-profile` links, fixed Firestore delete rule, added Firebase `signOut`, removed hardcoded secrets, and untracked `users.json`.

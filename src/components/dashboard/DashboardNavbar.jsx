@@ -57,6 +57,7 @@ const DashboardNavbar = ({ darkMode, toggleDarkMode }) => {
     { icon: Calendar, label: 'Appointments', to: '/patient/appointments' },
     { icon: ClipboardList, label: 'Documents', to: '/patient/documents' },
     { icon: Activity, label: 'Timeline', to: '/patient/timeline' },
+    { icon: ShieldCheck, label: '30-Day Progress', to: '/patient/progress' },
   ]
 
   const superAdminMenuItems = [
