@@ -124,8 +124,10 @@ const AppointmentDetails = () => {
   }
 
   const handleFileChange = async (event) => {
-    const file = event.target.files?.[0]
-    await handleFileSelected(file)
+    const files = Array.from(event.target.files || [])
+    for (const file of files) {
+      await handleFileSelected(file)
+    }
     event.target.value = ''
   }
 
@@ -225,6 +227,7 @@ const AppointmentDetails = () => {
               <input
                 type="file"
                 id="doc-upload"
+                multiple
                 className="hidden"
                 accept=".pdf,image/*"
                 onChange={handleFileChange}
@@ -234,7 +237,7 @@ const AppointmentDetails = () => {
                 htmlFor="doc-upload"
                 className={`btn-primary px-4 py-2 text-sm cursor-pointer inline-flex items-center gap-2 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}
               >
-                {uploading ? 'Uploading...' : 'Upload Document'}
+                {uploading ? 'Uploading...' : 'Upload Documents'}
               </label>
             </div>
           )}

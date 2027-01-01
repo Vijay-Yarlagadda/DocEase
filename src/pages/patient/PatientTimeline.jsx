@@ -10,12 +10,11 @@ import {
   ChevronRight,
   Tag,
 } from 'lucide-react'
+import { collection, query, where, onSnapshot } from 'firebase/firestore'
+import { db } from '../../services/firebase'
 import DashboardPageHeader from '../../components/dashboard/DashboardPageHeader'
 import DocumentIntelligenceModal from '../../components/DocumentIntelligenceModal'
 import { AuthContext } from '../../context/AuthContext'
-import { getPatientAppointments } from '../../services/appointmentService'
-import { getPatientDocuments } from '../../services/documentService'
-import { getReportsForPatient } from '../../services/reportService'
 import { CATEGORY_LABEL_MAP } from '../../services/aiService'
 import { formatDoctorName } from '../../utils/userProfile'
 import { useToast } from '../../components/Toast'
@@ -78,31 +77,64 @@ const PatientTimeline = () => {
 
   useEffect(() => {
     if (!user?.uid) return
-    const loadAll = async () => {
-      setLoading(true)
-      try {
-        const [appts, docs] = await Promise.all([
-          getPatientAppointments(user.uid),
-          getPatientDocuments(user.uid),
-        ])
-        setAppointments(appts)
-        setDocuments(docs)
+    setLoading(true)
 
-        // Reports query uses orderBy index; fail gracefully if index isn't deployed yet
-        try {
-          const reps = await getReportsForPatient(user.uid)
-          setReports(reps)
-        } catch (repErr) {
-          console.warn('[Timeline] Reports query fallback:', repErr.message)
-          setReports([])
-        }
-      } catch (err) {
-        showError(err.message || 'Failed to load medical history timeline.')
-      } finally {
+    const ready = { appts: false, docs: false, reps: false }
+    const markReady = (key) => {
+      ready[key] = true
+      if (ready.appts && ready.docs && ready.reps) {
         setLoading(false)
       }
     }
-    loadAll()
+
+    const apptsQuery = query(collection(db, 'appointments'), where('patientId', '==', user.uid))
+    const docsQuery = query(collection(db, 'documents'), where('patientUid', '==', user.uid))
+    const reportsQuery = query(collection(db, 'reports'), where('patientId', '==', user.uid))
+
+    const unsubAppts = onSnapshot(
+      apptsQuery,
+      (snap) => {
+        setAppointments(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        markReady('appts')
+      },
+      (err) => {
+        showError(err.message || 'Failed to load appointments.')
+        markReady('appts')
+      }
+    )
+
+    const unsubDocs = onSnapshot(
+      docsQuery,
+      (snap) => {
+        setDocuments(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        markReady('docs')
+      },
+      (err) => {
+        showError(err.message || 'Failed to load medical documents.')
+        markReady('docs')
+      }
+    )
+
+    const unsubReports = onSnapshot(
+      reportsQuery,
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        list.sort((a, b) => (toDateMs(b.createdAt) || toDateMs(b.updatedAt)) - (toDateMs(a.createdAt) || toDateMs(a.updatedAt)))
+        setReports(list)
+        markReady('reps')
+      },
+      (err) => {
+        console.warn('[Timeline] Reports listener fallback:', err.message)
+        setReports([])
+        markReady('reps')
+      }
+    )
+
+    return () => {
+      unsubAppts()
+      unsubDocs()
+      unsubReports()
+    }
   }, [user?.uid])
 
   const events = useMemo(() => {
@@ -159,6 +191,12 @@ const PatientTimeline = () => {
         role="patient"
         title="Medical History Timeline"
         subtitle="Chronological record of your appointments, uploaded documents, AI summaries, and digital prescriptions."
+        action={
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            Live Updates
+          </span>
+        }
       />
 
       <div className="flex flex-wrap items-center gap-2 mb-6">

@@ -193,6 +193,124 @@ router.get('/shared-with-me', requireRole('doctor'), async (req, res) => {
 })
 
 /**
+ * POST /api/documents/bulk-share
+ * Patient grants access to multiple selected documents for one specific doctor in a single action.
+ */
+router.post('/bulk-share', requireRole('patient'), async (req, res) => {
+  try {
+    const db = getAdminDb()
+    const { documentIds, doctorId, duration = '7d' } = req.body || {}
+
+    if (!Array.isArray(documentIds) || documentIds.length === 0) {
+      return res.status(400).json({ success: false, error: 'Select at least one document to share.' })
+    }
+    if (documentIds.length > 50) {
+      return res.status(400).json({ success: false, error: 'Cannot share more than 50 documents at once.' })
+    }
+    if (!doctorId || typeof doctorId !== 'string') {
+      return res.status(400).json({ success: false, error: 'doctorId is required.' })
+    }
+    if (!Object.prototype.hasOwnProperty.call(DURATION_MS, duration)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid duration. Allowed: 24h, 7d, 30d, until_revoked.',
+      })
+    }
+
+    const doctorSnap = await db.collection(DOCTORS_COLLECTION).doc(doctorId).get()
+    if (!doctorSnap.exists || doctorSnap.data()?.active === false) {
+      return res.status(404).json({ success: false, error: 'Selected doctor was not found or is inactive.' })
+    }
+    const doctorData = doctorSnap.data() || {}
+    const ms = DURATION_MS[duration]
+    const expiresAt = ms ? admin.firestore.Timestamp.fromMillis(Date.now() + ms) : null
+
+    const shared = []
+    const skipped = []
+
+    for (const docId of [...new Set(documentIds)]) {
+      const docRef = db.collection(DOCUMENTS_COLLECTION).doc(docId)
+      const docSnap = await docRef.get()
+      if (!docSnap.exists) {
+        skipped.push({ docId, reason: 'not_found' })
+        continue
+      }
+      const docData = docSnap.data() || {}
+      if (docData.patientUid !== req.user.uid) {
+        skipped.push({ docId, reason: 'not_owner' })
+        continue
+      }
+
+      const permRef = db.collection(PERMISSIONS_COLLECTION).doc(permissionId(docId, doctorId))
+      await permRef.set({
+        documentId: docId,
+        documentName: docData.fileName || 'Medical Document',
+        patientUid: req.user.uid,
+        doctorId,
+        doctorName: doctorData.name || 'Doctor',
+        doctorSpecialization: doctorData.specialization || '',
+        duration,
+        status: 'active',
+        grantedAt: admin.firestore.FieldValue.serverTimestamp(),
+        expiresAt,
+        revokedAt: null,
+      })
+
+      await docRef.update({
+        sharedWith: admin.firestore.FieldValue.arrayUnion(doctorId),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      })
+
+      await logDocumentEvent({
+        documentId: docId,
+        documentName: docData.fileName || 'Medical Document',
+        patientUid: req.user.uid,
+        actorUid: req.user.uid,
+        actorName: req.user.name || req.user.email,
+        actorRole: 'patient',
+        action: 'SHARED',
+        targetUid: doctorId,
+        targetName: doctorData.name || 'Doctor',
+        metadata: {
+          duration,
+          bulk: true,
+          expiresAt: expiresAt ? expiresAt.toDate().toISOString() : null,
+        },
+      })
+
+      shared.push(docId)
+    }
+
+    if (shared.length > 0) {
+      db.collection(NOTIFICATIONS_COLLECTION).add({
+        recipientId: doctorId,
+        type: 'document',
+        title: `${shared.length} Medical ${shared.length === 1 ? 'Record' : 'Records'} Shared`,
+        message: `${req.user.name || 'A patient'} granted you access to ${shared.length} medical ${shared.length === 1 ? 'document' : 'documents'}.`,
+        link: '/doctor/records',
+        read: false,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      }).catch((e) => console.warn('[Documents] bulk notification skipped:', e.message))
+
+      if (doctorData.email) {
+        sendDocumentUploadNotification(doctorData.email, doctorData.name, req.user.name || 'A patient')
+          .catch((e) => console.warn('[Documents] bulk email skipped:', e.message))
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      sharedCount: shared.length,
+      sharedIds: shared,
+      skipped,
+    })
+  } catch (err) {
+    console.error('[Documents] bulk-share error:', err)
+    return res.status(500).json({ success: false, error: 'Failed to share selected documents.' })
+  }
+})
+
+/**
  * GET /api/documents/:docId/permissions
  * Patient views all sharing permissions for their document.
  */

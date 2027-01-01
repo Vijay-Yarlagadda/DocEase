@@ -15,6 +15,11 @@ export const shareDocument = async (docId, doctorId, duration = '7d') => {
   return res.data.permission
 }
 
+export const bulkShareDocuments = async (documentIds, doctorId, duration = '7d') => {
+  const res = await api.post('/documents/bulk-share', { documentIds, doctorId, duration })
+  return res.data
+}
+
 export const revokeDocumentAccess = async (docId, doctorId) => {
   const res = await api.post(`/documents/${docId}/revoke`, { doctorId })
   return res.data

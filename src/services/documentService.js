@@ -4,18 +4,19 @@ import api from './api'
 
 const DOCUMENTS_COLLECTION = 'documents'
 
-export const createPatientDocument = async ({ appointmentId, patientUid, patientName, patientEmail, doctorId, hospitalId, fileName, fileUrl, mimeType, uploadedByRole = 'patient' }) => {
+export const createPatientDocument = async ({ appointmentId = null, patientUid, patientName, patientEmail, doctorId = null, hospitalId = null, fileName, fileUrl, mimeType, uploadedByRole = 'patient' }) => {
   const documentRef = await addDoc(collection(db, DOCUMENTS_COLLECTION), {
-    appointmentId,
+    appointmentId: appointmentId || null,
     patientUid,
-    patientName,
-    patientEmail,
-    doctorId,
-    hospitalId,
+    patientName: patientName || '',
+    patientEmail: patientEmail || '',
+    doctorId: doctorId || null,
+    hospitalId: hospitalId || null,
     fileName,
     fileUrl,
     mimeType,
     uploadedByRole,
+    sharedWith: [],
     uploadedAt: serverTimestamp(),
   })
 

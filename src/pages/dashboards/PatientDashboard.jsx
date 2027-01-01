@@ -13,13 +13,18 @@ import {
   Sunset,
   Moon,
   AlertCircle,
+  Stethoscope,
+  History,
+  Tag,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import { collection, query, where, onSnapshot, getDocs } from 'firebase/firestore'
+import { db } from '../../services/firebase'
 import DashboardPageHeader from '../../components/dashboard/DashboardPageHeader'
 import StatCard from '../../components/dashboard/StatCard'
-import { getPatientAppointments } from '../../services/appointmentService'
-import { getReportsForPatient } from '../../services/reportService'
 import { buildMedicationDashboardData } from '../../services/healthLogService'
+import { CATEGORY_LABEL_MAP } from '../../services/aiService'
+import { formatDoctorName } from '../../utils/userProfile'
 import { AuthContext } from '../../context/AuthContext'
 import { useToast } from '../../components/Toast'
 
@@ -36,45 +41,172 @@ const SLOT_META = {
   Night: { icon: Moon, cls: 'bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700' },
 }
 
+const HISTORY_TYPE_META = {
+  appointment: {
+    label: 'Appointment',
+    icon: Calendar,
+    cls: 'bg-teal-50 text-primary border-teal-200 dark:bg-teal-950/60 dark:text-teal-400 dark:border-teal-800',
+  },
+  document: {
+    label: 'Document',
+    icon: FileText,
+    cls: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-400 dark:border-sky-800',
+  },
+  report: {
+    label: 'Report / Rx',
+    icon: Stethoscope,
+    cls: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
+  },
+}
+
+const toDateMs = (val) => {
+  if (!val) return 0
+  if (typeof val === 'string') {
+    const t = Date.parse(val)
+    return Number.isNaN(t) ? 0 : t
+  }
+  if (val?.toDate) return val.toDate().getTime()
+  if (val instanceof Date) return val.getTime()
+  return 0
+}
+
+const formatShortDate = (ms) => {
+  if (!ms) return 'Recent'
+  return new Date(ms).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
 const PatientDashboard = () => {
   const { user } = useContext(AuthContext)
   const { showError } = useToast()
   const navigate = useNavigate()
 
   const [appointments, setAppointments] = useState([])
+  const [documents, setDocuments] = useState([])
   const [reports, setReports] = useState([])
+  const [activeDoctorIds, setActiveDoctorIds] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (!user?.uid) return
-    const fetchDashboardData = async () => {
-      try {
-        const appts = await getPatientAppointments(user.uid)
-        appts.sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate))
-        setAppointments(appts)
+    let active = true
 
-        try {
-          const reps = await getReportsForPatient(user.uid)
-          setReports(reps)
-        } catch (repErr) {
-          console.warn('[PatientDashboard] Reports fetch fallback:', repErr.message)
-          setReports([])
-        }
-      } catch (err) {
-        showError(err?.message || 'Failed to load dashboard data')
-      } finally {
+    getDocs(collection(db, 'doctors'))
+      .then((snap) => {
+        if (!active) return
+        setActiveDoctorIds(new Set(snap.docs.map((d) => d.id)))
+      })
+      .catch(() => {
+        if (active) setActiveDoctorIds(null)
+      })
+
+    const apptsQuery = query(collection(db, 'appointments'), where('patientId', '==', user.uid))
+    const docsQuery = query(collection(db, 'documents'), where('patientUid', '==', user.uid))
+    const reportsQuery = query(collection(db, 'reports'), where('patientId', '==', user.uid))
+
+    const unsubAppts = onSnapshot(
+      apptsQuery,
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        list.sort((a, b) => toDateMs(a.appointmentDate) - toDateMs(b.appointmentDate))
+        setAppointments(list)
+        setLoading(false)
+      },
+      (err) => {
+        showError(err?.message || 'Failed to load appointments')
         setLoading(false)
       }
+    )
+
+    const unsubDocs = onSnapshot(
+      docsQuery,
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        list.sort((a, b) => (toDateMs(b.uploadedAt) || toDateMs(b.createdAt)) - (toDateMs(a.uploadedAt) || toDateMs(a.createdAt)))
+        setDocuments(list)
+      },
+      (err) => {
+        console.warn('[PatientDashboard] Documents listener error:', err.message)
+      }
+    )
+
+    const unsubReports = onSnapshot(
+      reportsQuery,
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        list.sort((a, b) => (toDateMs(b.createdAt) || toDateMs(b.updatedAt)) - (toDateMs(a.createdAt) || toDateMs(a.updatedAt)))
+        setReports(list)
+      },
+      (err) => {
+        console.warn('[PatientDashboard] Reports listener fallback:', err.message)
+        setReports([])
+      }
+    )
+
+    return () => {
+      active = false
+      unsubAppts()
+      unsubDocs()
+      unsubReports()
     }
-    fetchDashboardData()
   }, [user?.uid])
 
-  const upcomingAppts = appointments.filter(
+  const visibleAppointments = useMemo(() => {
+    if (!activeDoctorIds) return appointments
+    return appointments.filter((a) => activeDoctorIds.has(a.doctorId) || activeDoctorIds.has(a.doctorUid))
+  }, [appointments, activeDoctorIds])
+
+  const upcomingAppts = visibleAppointments.filter(
     (a) => new Date(a.appointmentDate) >= new Date(new Date().setHours(0, 0, 0, 0)) && a.status !== 'cancelled'
   )
-  const pastAppts = appointments.filter(
+  const pastAppts = visibleAppointments.filter(
     (a) => new Date(a.appointmentDate) < new Date(new Date().setHours(0, 0, 0, 0)) || a.status === 'completed'
   )
+
+  const recentHistory = useMemo(() => {
+    const items = []
+
+    visibleAppointments.forEach((a) => {
+      items.push({
+        id: `appt-${a.id}`,
+        type: 'appointment',
+        sortMs: toDateMs(a.appointmentDate) || toDateMs(a.createdAt),
+        title: `Appointment with ${formatDoctorName(a.doctorName)}`,
+        subtitle: `${a.hospitalName || 'Hospital'} · ${a.appointmentDate || ''} ${a.appointmentTime ? `at ${a.appointmentTime}` : ''}`.trim(),
+        badge: a.status || 'pending',
+        to: `/patient/appointments/${a.id}`,
+      })
+    })
+
+    documents.forEach((d) => {
+      items.push({
+        id: `doc-${d.id}`,
+        type: 'document',
+        sortMs: toDateMs(d.uploadedAt) || toDateMs(d.createdAt),
+        title: d.fileName || 'Medical Document',
+        subtitle: d.uploadedByRole === 'doctor' ? 'Uploaded by doctor' : 'Uploaded to Health Vault',
+        category: d.category || null,
+        to: '/patient/documents',
+      })
+    })
+
+    reports.forEach((r) => {
+      const medCount = Array.isArray(r.medications) ? r.medications.length : 0
+      items.push({
+        id: `rep-${r.id}`,
+        type: 'report',
+        sortMs: toDateMs(r.createdAt) || toDateMs(r.updatedAt),
+        title: r.diagnosis || 'Consultation Report',
+        subtitle: medCount > 0 ? `${medCount} prescribed ${medCount === 1 ? 'medicine' : 'medicines'}` : 'Consultation report issued',
+        to: r.appointmentId ? `/patient/appointments/${r.appointmentId}` : '/patient/timeline',
+      })
+    })
+
+    return items.sort((a, b) => b.sortMs - a.sortMs).slice(0, 8)
+  }, [visibleAppointments, documents, reports])
 
   const { allMedications, schedule, dietNotes } = useMemo(
     () => buildMedicationDashboardData(reports),
@@ -196,6 +328,90 @@ const PatientDashboard = () => {
             })}
           </div>
         </motion.div>
+      </div>
+
+      {/* Complete Prescription List (Across All Doctor Visits) */}
+      <div className="dashboard-card mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <History className="w-5 h-5 text-primary dark:text-teal-400" />
+              Recent Medical History
+            </h2>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Live
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {documents.length} {documents.length === 1 ? 'record' : 'records'} · {reports.length} {reports.length === 1 ? 'report' : 'reports'}
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Link to="/patient/documents" className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:underline">
+              Manage Vault
+            </Link>
+            <Link to="/patient/timeline" className="text-xs font-semibold text-primary dark:text-teal-400 hover:underline">
+              Full Timeline
+            </Link>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="space-y-2.5">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-14 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
+            ))}
+          </div>
+        ) : recentHistory.length === 0 ? (
+          <div className="text-center py-8 text-sm text-slate-500 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+            No medical history events yet. Appointments, uploaded vault records, and consultation reports appear here live.
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            {recentHistory.map((item) => {
+              const meta = HISTORY_TYPE_META[item.type]
+              const Icon = meta.icon
+              return (
+                <Link
+                  key={item.id}
+                  to={item.to}
+                  className="flex items-center justify-between gap-3 px-4 py-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className={`p-2 rounded-lg border shrink-0 ${meta.cls}`}>
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{item.title}</p>
+                        {item.badge && (
+                          <span className="px-2 py-0.5 text-[10px] font-semibold uppercase rounded border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300">
+                            {item.badge}
+                          </span>
+                        )}
+                        {item.category && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                            <Tag className="w-2.5 h-2.5" />
+                            {CATEGORY_LABEL_MAP[item.category] || item.category}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {meta.label} &bull; {item.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="hidden sm:inline text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {formatShortDate(item.sortMs)}
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-primary" />
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* Complete Prescription List (Across All Doctor Visits) */}
